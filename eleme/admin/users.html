@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-01
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：用户管理（列表/搜索/分页/新增/编辑/删除，密码加盐哈希）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>饿了么后台 · 用户管理</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+  <div class="lcm_admin_layout">
+    <aside class="lcm_admin_sidebar" id="lcm_admin_sidebar"></aside>
+    <div class="lcm_admin_main">
+      <header class="lcm_admin_topbar" id="lcm_admin_topbar"></header>
+      <main class="lcm_admin_content">
+        <div class="lcm_panel">
+          <div class="lcm_panel_head">用户列表</div>
+          <div class="lcm_admin_toolbar" id="lcm_toolbar"></div>
+          <table class="lcm_admin_table">
+            <thead>
+              <tr>
+                <th>ID</th><th>用户名</th><th>手机号</th><th>地址</th><th>注册时间</th><th class="lcm_th_right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="lcm_table_body"></tbody>
+          </table>
+          <div class="lcm_pagination" id="lcm_pagination"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 模态框 -->
+  <div class="lcm_modal_mask" id="lcm_modal_mask">
+    <div class="lcm_modal">
+      <div class="lcm_modal_head">
+        <span id="lcm_modal_title">新增</span>
+        <a class="lcm_modal_close" id="lcm_modal_close" href="#">×</a>
+      </div>
+      <div class="lcm_modal_body">
+        <div class="lcm_admin_form_grid" id="lcm_form_body"></div>
+      </div>
+      <div class="lcm_modal_foot">
+        <button class="lcm_admin_btn lcm_admin_btn_ghost" onclick="lcm_closeForm()">取消</button>
+        <button class="lcm_admin_btn lcm_admin_btn_primary" onclick="lcm_submitForm()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>
+    lcm_adminLayout("users");
+
+    lcm_initCrud({
+      table: "lcm_users",
+      title: "用户管理",
+      searchField: "username",
+      searchPlaceholder: "搜索用户名",
+      order: "id",
+      columns: [
+        { key: "id", label: "ID" },
+        { key: "username", label: "用户名" },
+        { key: "phone", label: "手机号", render: v => lcm_esc(v || "—") },
+        { key: "address", label: "地址", render: v => lcm_esc(v || "—") },
+        { key: "created_at", label: "注册时间", render: v => v ? new Date(v).toLocaleString("zh-CN") : "—" }
+      ],
+      fields: [
+        { key: "username", label: "用户名", type: "text", required: true },
+        { key: "password", label: "密码", type: "password", placeholder: "编辑时留空则不修改" },
+        { key: "phone", label: "手机号", type: "text" },
+        { key: "address", label: "地址", type: "text" }
+      ],
+      /* 提交前处理：密码加盐哈希，明文不落库 */
+      beforeSubmit: async (body, editingId) => {
+        if (body.password) {
+          const salt = crypto.randomUUID();
+          body.password_hash = await lcm_sha256(body.password + salt);
+          body.salt = salt;
+        }
+        delete body.password;
+        if (editingId == null && !body.password_hash) {
+          alert("新增用户必须填写密码");
+          return null;
+        }
+        return body;
+      }
+    });
+  </script>
+</body>
+</html>

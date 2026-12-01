@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-01
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：后台仪表盘（统计卡片 + ECharts 分类/评分/订单状态图表）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>饿了么后台 · 仪表盘</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+  <div class="lcm_admin_layout">
+    <aside class="lcm_admin_sidebar" id="lcm_admin_sidebar"></aside>
+    <div class="lcm_admin_main">
+      <header class="lcm_admin_topbar" id="lcm_admin_topbar"></header>
+      <main class="lcm_admin_content">
+        <!-- 统计卡片 -->
+        <div class="lcm_stat_grid">
+          <div class="lcm_stat_card">
+            <div class="lcm_stat_icon lcm_stat_blue">🏪</div>
+            <div>
+              <div class="lcm_stat_value" id="lcm_stat_restaurant">0</div>
+              <div class="lcm_stat_label">商家总数</div>
+            </div>
+          </div>
+          <div class="lcm_stat_card">
+            <div class="lcm_stat_icon lcm_stat_orange">🍜</div>
+            <div>
+              <div class="lcm_stat_value" id="lcm_stat_menu">0</div>
+              <div class="lcm_stat_label">菜品总数</div>
+            </div>
+          </div>
+          <div class="lcm_stat_card">
+            <div class="lcm_stat_icon lcm_stat_green">📋</div>
+            <div>
+              <div class="lcm_stat_value" id="lcm_stat_order">0</div>
+              <div class="lcm_stat_label">订单总数</div>
+            </div>
+          </div>
+          <div class="lcm_stat_card">
+            <div class="lcm_stat_icon lcm_stat_purple">👤</div>
+            <div>
+              <div class="lcm_stat_value" id="lcm_stat_user">0</div>
+              <div class="lcm_stat_label">用户总数</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 图表区 -->
+        <div class="lcm_chart_grid">
+          <div class="lcm_chart_card">
+            <div class="lcm_chart_title">商家分类分布</div>
+            <div class="lcm_chart_box" id="lcm_chart_category"></div>
+          </div>
+          <div class="lcm_chart_card">
+            <div class="lcm_chart_title">商家评分排行 TOP6</div>
+            <div class="lcm_chart_box" id="lcm_chart_rating"></div>
+          </div>
+        </div>
+        <div class="lcm_chart_grid lcm_full">
+          <div class="lcm_chart_card">
+            <div class="lcm_chart_title">订单状态分布</div>
+            <div class="lcm_chart_box" id="lcm_chart_status"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/echarts.min.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>
+    lcm_adminLayout("index");
+
+    const lcm_statusMap = {
+      paid: "已支付", cooking: "制作中", delivering: "配送中",
+      completed: "已完成", cancelled: "已取消"
+    };
+
+    /* 加载统计（数据全部来自接口，前端聚合，不写死） */
+    async function lcm_loadDashboard() {
+      const [rRes, mRes, oRes, uRes] = await Promise.all([
+        lcm_request("/lcm_restaurants", { query: { select: "id,name,category,rating" } }),
+        lcm_request("/lcm_menu_items", { query: { select: "id" } }),
+        lcm_request("/lcm_orders", { query: { select: "id,status" } }),
+        lcm_request("/lcm_users", { query: { select: "id" } })
+      ]);
+
+      const restaurants = rRes.data || [];
+      const menus = mRes.data || [];
+      const orders = oRes.data || [];
+      const users = uRes.data || [];
+
+      /* 1. 统计卡片 */
+      document.getElementById("lcm_stat_restaurant").textContent = restaurants.length;
+      document.getElementById("lcm_stat_menu").textContent = menus.length;
+      document.getElementById("lcm_stat_order").textContent = orders.length;
+      document.getElementById("lcm_stat_user").textContent = users.length;
+
+      /* 2. 分类分布 */
+      const catMap = {};
+      restaurants.forEach(r => { catMap[r.category || "其他"] = (catMap[r.category || "其他"] || 0) + 1; });
+      lcm_renderPie("lcm_chart_category", Object.keys(catMap), Object.values(catMap), "商家分类");
+
+      /* 3. 评分排行 */
+      const top = [...restaurants].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 6);
+      lcm_renderBar("lcm_chart_rating", top.map(r => r.name), top.map(r => r.rating), "评分");
+
+      /* 4. 订单状态 */
+      const statusMap = {};
+      orders.forEach(o => { const k = lcm_statusMap[o.status] || o.status || "未知"; statusMap[k] = (statusMap[k] || 0) + 1; });
+      lcm_renderPie("lcm_chart_status", Object.keys(statusMap), Object.values(statusMap), "订单状态");
+    }
+
+    function lcm_renderPie(id, names, values, name) {
+      const dom = document.getElementById(id);
+      if (!values.length) { dom.innerHTML = '<div class="lcm_admin_empty">暂无数据</div>'; return; }
+      const chart = echarts.init(dom);
+      chart.setOption({
+        tooltip: { trigger: "item" },
+        legend: { bottom: 0, textStyle: { color: "#8a94a6" } },
+        color: ["#0089ff", "#ff9a26", "#16b07a", "#ff5f5f", "#7c5cff", "#00b3ff"],
+        series: [{
+          name: name,
+          type: "pie",
+          radius: ["38%", "62%"],
+          center: ["50%", "44%"],
+          label: { formatter: "{b}: {c}" },
+          data: names.map((n, i) => ({ name: n, value: values[i] }))
+        }]
+      });
+      window.addEventListener("resize", () => chart.resize());
+    }
+
+    function lcm_renderBar(id, names, values, name) {
+      const dom = document.getElementById(id);
+      if (!values.length) { dom.innerHTML = '<div class="lcm_admin_empty">暂无数据</div>'; return; }
+      const chart = echarts.init(dom);
+      chart.setOption({
+        tooltip: { trigger: "axis" },
+        grid: { left: 10, right: 20, top: 20, bottom: 10, containLabel: true },
+        xAxis: { type: "value", max: 5, axisLabel: { color: "#8a94a6" }, splitLine: { lineStyle: { color: "#eef0f4" } } },
+        yAxis: {
+          type: "category", data: names, inverse: true,
+          axisLabel: { color: "#232a35", width: 80, overflow: "truncate" },
+          axisLine: { show: false }, axisTick: { show: false }
+        },
+        series: [{
+          name: name, type: "bar", data: values, barWidth: 14,
+          itemStyle: { borderRadius: [0, 7, 7, 0], color: "#0089ff" },
+          label: { show: true, position: "right", color: "#0089ff" }
+        }]
+      });
+      window.addEventListener("resize", () => chart.resize());
+    }
+
+    lcm_loadDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,535 @@
+/*!
+ * 饿了么三级项目 —— 后台管理样式 admin.css
+ * 作者：刘城铭
+ * 学号：24002120607
+ * 功能：后台布局（侧边栏/顶栏/内容）、表格、表单、模态框、分页、卡片
+ */
+
+/* ===================== 变量与重置 ===================== */
+:root {
+  --lcm_primary: #0089ff;
+  --lcm_primary_dark: #0069d9;
+  --lcm_sidebar_bg: #1f2733;
+  --lcm_sidebar_active: #0089ff;
+  --lcm_bg: #f0f2f5;
+  --lcm_card: #ffffff;
+  --lcm_text: #232a35;
+  --lcm_muted: #8a94a6;
+  --lcm_border: #e8ebf0;
+  --lcm_red: #ff5f5f;
+  --lcm_green: #16b07a;
+  --lcm_orange: #ff9a26;
+  --lcm_radius: 10px;
+  --lcm_shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--lcm_bg);
+  color: var(--lcm_text);
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+input, select, textarea { font-family: inherit; font-size: 14px; outline: none; }
+
+/* ===================== 整体布局 ===================== */
+.lcm_admin_layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===================== 侧边栏 ===================== */
+.lcm_admin_sidebar {
+  width: 220px;
+  background: var(--lcm_sidebar_bg);
+  color: #cdd4de;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lcm_admin_logo {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lcm_admin_nav {
+  padding: 16px 10px;
+  flex: 1;
+}
+
+.lcm_admin_nav_item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  color: #cdd4de;
+  font-size: 14px;
+  transition: all 0.25s ease;
+}
+
+.lcm_admin_nav_item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.lcm_admin_nav_item.lcm_on {
+  background: var(--lcm_sidebar_active);
+  color: #fff;
+  font-weight: 600;
+}
+
+.lcm_nav_icon {
+  font-size: 18px;
+  width: 22px;
+  text-align: center;
+}
+
+/* ===================== 顶栏 ===================== */
+.lcm_admin_main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lcm_admin_topbar {
+  height: 60px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.lcm_admin_page_title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.lcm_admin_user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lcm_admin_user_name {
+  color: var(--lcm_muted);
+}
+
+.lcm_admin_logout {
+  color: var(--lcm_red);
+  font-size: 13px;
+}
+
+.lcm_admin_logout:hover { text-decoration: underline; }
+
+/* ===================== 内容区 ===================== */
+.lcm_admin_content {
+  padding: 24px;
+  flex: 1;
+}
+
+/* ===================== 统计卡片 ===================== */
+.lcm_stat_grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.lcm_stat_card {
+  background: #fff;
+  border-radius: var(--lcm_radius);
+  padding: 20px;
+  box-shadow: var(--lcm_shadow);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lcm_stat_icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.lcm_stat_value {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.lcm_stat_label {
+  color: var(--lcm_muted);
+  font-size: 13px;
+}
+
+.lcm_stat_blue { background: #e8f4ff; }
+.lcm_stat_orange { background: #fff4e6; }
+.lcm_stat_green { background: #e6f7f1; }
+.lcm_stat_purple { background: #f0edf7; }
+
+/* ===================== 图表区 ===================== */
+.lcm_chart_grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.lcm_chart_grid.lcm_full {
+  grid-template-columns: 1fr;
+}
+
+.lcm_chart_card {
+  background: #fff;
+  border-radius: var(--lcm_radius);
+  padding: 20px;
+  box-shadow: var(--lcm_shadow);
+}
+
+.lcm_chart_title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.lcm_chart_box {
+  height: 300px;
+}
+
+/* ===================== 面板（列表页通用） ===================== */
+.lcm_panel {
+  background: #fff;
+  border-radius: var(--lcm_radius);
+  box-shadow: var(--lcm_shadow);
+  overflow: hidden;
+}
+
+.lcm_panel_head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--lcm_border);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 工具栏：搜索 + 新增 */
+.lcm_admin_toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.lcm_admin_search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex: 1;
+}
+
+.lcm_admin_search .lcm_admin_input {
+  width: 260px;
+}
+
+.lcm_admin_input {
+  border: 1px solid var(--lcm_border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 14px;
+  background: #fff;
+  transition: border-color 0.25s ease;
+}
+
+.lcm_admin_input:focus { border-color: var(--lcm_primary); }
+
+select.lcm_admin_input { min-width: 120px; }
+textarea.lcm_admin_input { width: 100%; resize: vertical; }
+
+.lcm_admin_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 14px;
+  transition: all 0.25s ease;
+}
+
+.lcm_admin_btn_primary {
+  background: var(--lcm_primary);
+  color: #fff;
+}
+
+.lcm_admin_btn_primary:hover { background: var(--lcm_primary_dark); }
+
+.lcm_admin_btn_ghost {
+  background: #fff;
+  color: var(--lcm_text);
+  border: 1px solid var(--lcm_border);
+}
+
+.lcm_admin_btn_ghost:hover { border-color: var(--lcm_primary); color: var(--lcm_primary); }
+
+.lcm_admin_btn_danger {
+  background: var(--lcm_red);
+  color: #fff;
+}
+
+/* ===================== 表格 ===================== */
+.lcm_admin_table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.lcm_admin_table th,
+.lcm_admin_table td {
+  padding: 13px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--lcm_border);
+}
+
+.lcm_admin_table thead th {
+  background: #fafbfc;
+  color: var(--lcm_muted);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.lcm_admin_table th.lcm_th_right {
+  text-align: right;
+}
+
+.lcm_admin_table tbody tr:hover { background: #f8fbff; }
+.lcm_admin_table tbody tr:last-child td { border-bottom: none; }
+
+.lcm_admin_ops {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.lcm_admin_link {
+  color: var(--lcm_primary);
+  font-size: 13px;
+  margin-left: 12px;
+}
+
+.lcm_admin_link:hover { text-decoration: underline; }
+
+.lcm_admin_link_danger { color: var(--lcm_red); }
+
+.lcm_tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.lcm_tag_ok { background: #e6f7f1; color: var(--lcm_green); }
+.lcm_tag_no { background: #f1f3f5; color: var(--lcm_muted); }
+.lcm_tag_warn { background: #fff4e6; color: var(--lcm_orange); }
+.lcm_tag_danger { background: #ffecec; color: var(--lcm_red); }
+
+.lcm_admin_loading,
+.lcm_admin_empty {
+  text-align: center;
+  color: var(--lcm_muted);
+  padding: 40px 0;
+}
+
+/* ===================== 分页 ===================== */
+.lcm_pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--lcm_border);
+}
+
+.lcm_page_btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--lcm_border);
+  background: #fff;
+  color: var(--lcm_text);
+  font-size: 13px;
+}
+
+.lcm_page_btn:hover { border-color: var(--lcm_primary); color: var(--lcm_primary); }
+.lcm_page_btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.lcm_page_btn.lcm_on { background: var(--lcm_primary); border-color: var(--lcm_primary); color: #fff; }
+
+.lcm_page_info { color: var(--lcm_muted); font-size: 13px; margin-right: 8px; }
+
+/* ===================== 模态框 ===================== */
+.lcm_modal_mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+}
+
+.lcm_modal_mask.lcm_show { display: flex; }
+
+.lcm_modal {
+  width: 520px;
+  max-width: calc(100vw - 40px);
+  max-height: 84vh;
+  background: #fff;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: lcm_fadeIn 0.25s ease;
+}
+
+@keyframes lcm_fadeIn {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.lcm_modal_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--lcm_border);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.lcm_modal_close {
+  font-size: 22px;
+  color: var(--lcm_muted);
+  line-height: 1;
+}
+
+.lcm_modal_close:hover { color: var(--lcm_text); }
+
+.lcm_modal_body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.lcm_modal_foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--lcm_border);
+}
+
+/* ===================== 表单 ===================== */
+.lcm_admin_form_grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+
+.lcm_admin_form_item label {
+  display: block;
+  font-size: 13px;
+  color: var(--lcm_muted);
+  margin-bottom: 6px;
+}
+
+.lcm_admin_form_item .lcm_admin_input { width: 100%; }
+
+.lcm_req { color: var(--lcm_red); }
+.lcm_admin_form_item.lcm_full { grid-column: 1 / -1; }
+
+/* ===================== 登录页 ===================== */
+.lcm_login_wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0089ff 0%, #00b3ff 100%);
+}
+
+.lcm_login_card {
+  width: 380px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 32px 30px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+}
+
+.lcm_login_logo {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.lcm_login_logo .lcm_login_mark {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0089ff, #00b3ff);
+  color: #fff;
+  font-size: 30px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+
+.lcm_login_logo h1 { font-size: 20px; }
+
+.lcm_login_form_item { margin-bottom: 16px; }
+.lcm_login_form_item label { display: block; font-size: 13px; color: var(--lcm_muted); margin-bottom: 6px; }
+.lcm_login_form_item .lcm_admin_input { width: 100%; padding: 11px 14px; }
+.lcm_login_captcha { display: flex; gap: 10px; align-items: center; }
+.lcm_login_captcha .lcm_admin_input { flex: 1; }
+.lcm_login_captcha canvas { border: 1px solid var(--lcm_border); border-radius: 8px; cursor: pointer; }
+
+.lcm_login_btn { width: 100%; padding: 12px; font-size: 15px; border-radius: 8px; }
+.lcm_login_tip { text-align: center; margin-top: 16px; font-size: 13px; color: var(--lcm_muted); }
+.lcm_login_tip a { color: var(--lcm_primary); }
+
+/* ===================== 响应式微调 ===================== */
+@media (max-width: 900px) {
+  .lcm_stat_grid { grid-template-columns: repeat(2, 1fr); }
+  .lcm_chart_grid { grid-template-columns: 1fr; }
+  .lcm_admin_sidebar { width: 64px; }
+  .lcm_admin_logo { justify-content: center; padding: 0; font-size: 0; }
+  .lcm_admin_logo::after { content: "🍔"; font-size: 22px; }
+  .lcm_admin_nav_item { justify-content: center; padding: 12px 0; font-size: 0; gap: 0; }
+  .lcm_nav_icon { font-size: 20px; }
+}

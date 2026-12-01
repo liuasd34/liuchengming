@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-01
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：商家管理（列表/搜索/分页/新增/编辑/删除）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>饿了么后台 · 商家管理</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+  <div class="lcm_admin_layout">
+    <aside class="lcm_admin_sidebar" id="lcm_admin_sidebar"></aside>
+    <div class="lcm_admin_main">
+      <header class="lcm_admin_topbar" id="lcm_admin_topbar"></header>
+      <main class="lcm_admin_content">
+        <div class="lcm_panel">
+          <div class="lcm_panel_head">商家列表</div>
+          <div class="lcm_admin_toolbar" id="lcm_toolbar"></div>
+          <table class="lcm_admin_table">
+            <thead>
+              <tr>
+                <th>ID</th><th>商家名称</th><th>分类</th><th>评分</th>
+                <th>起送价</th><th>配送费</th><th>营业状态</th><th class="lcm_th_right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="lcm_table_body"></tbody>
+          </table>
+          <div class="lcm_pagination" id="lcm_pagination"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 模态框 -->
+  <div class="lcm_modal_mask" id="lcm_modal_mask">
+    <div class="lcm_modal">
+      <div class="lcm_modal_head">
+        <span id="lcm_modal_title">新增</span>
+        <a class="lcm_modal_close" id="lcm_modal_close" href="#">×</a>
+      </div>
+      <div class="lcm_modal_body">
+        <div class="lcm_admin_form_grid" id="lcm_form_body"></div>
+      </div>
+      <div class="lcm_modal_foot">
+        <button class="lcm_admin_btn lcm_admin_btn_ghost" onclick="lcm_closeForm()">取消</button>
+        <button class="lcm_admin_btn lcm_admin_btn_primary" onclick="lcm_submitForm()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>
+    lcm_adminLayout("restaurants");
+
+    lcm_initCrud({
+      table: "lcm_restaurants",
+      title: "商家管理",
+      searchField: "name",
+      searchPlaceholder: "搜索商家名称",
+      order: "id",
+      columns: [
+        { key: "id", label: "ID" },
+        { key: "name", label: "商家名称" },
+        { key: "category", label: "分类" },
+        { key: "rating", label: "评分" },
+        { key: "min_order", label: "起送价", render: v => "¥" + lcm_fmtPrice(v) },
+        { key: "delivery_fee", label: "配送费", render: v => "¥" + lcm_fmtPrice(v) },
+        { key: "is_open", label: "营业状态", render: v => v ? '<span class="lcm_tag lcm_tag_ok">营业中</span>' : '<span class="lcm_tag lcm_tag_no">休息中</span>' }
+      ],
+      fields: [
+        { key: "name", label: "商家名称", type: "text", required: true },
+        { key: "category", label: "分类", type: "select", required: true, options: ["快餐简餐", "汉堡披萨", "奶茶甜点", "火锅烧烤", "咖啡饮品"] },
+        { key: "rating", label: "评分", type: "number", step: 0.1 },
+        { key: "delivery_fee", label: "配送费(元)", type: "number", step: 0.01 },
+        { key: "min_order", label: "起送价(元)", type: "number", step: 0.01 },
+        { key: "delivery_minutes", label: "配送时长(分钟)", type: "number" },
+        { key: "is_open", label: "营业状态", type: "boolean", default: true },
+        { key: "notice", label: "商家公告", type: "textarea" }
+      ]
+    });
+  </script>
+</body>
+</html>

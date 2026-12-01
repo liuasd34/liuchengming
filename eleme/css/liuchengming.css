@@ -255,6 +255,22 @@ input, textarea, select {
   display: block;
 }
 
+/* ===================== 本地图片 ===================== */
+.lcm_img_fill {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lcm_shop_logo,
+.lcm_list_logo,
+.lcm_shop_head_logo,
+.lcm_menu_emoji,
+.lcm_result_emoji {
+  overflow: hidden;
+}
+
 /* ===================== 通用工具类 ===================== */
 .lcm_text_primary { color: var(--lcm_primary); }
 .lcm_text_muted { color: var(--lcm_muted); }

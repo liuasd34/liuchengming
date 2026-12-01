@@ -91,6 +91,7 @@
     <button class="lcm_cart_checkout" onclick="lcm_doCheckout()">去结算</button>
   </div>
 
+  <script src="js/images.js"></script>
   <script src="js/common.js"></script>
   <script>
     /* ===== 详情页逻辑：URL 传参取 id + 购物车本地存储 ===== */
@@ -134,7 +135,7 @@
       if (!lcm_shop) { head.innerHTML = `<div class="lcm_empty">商家不存在</div>`; return; }
       head.innerHTML = `
         <div class="lcm_shop_head_row">
-          <div class="lcm_shop_head_logo">🍽️</div>
+          <div class="lcm_shop_head_logo">${lcm_renderPic(lcm_getShopImage(lcm_shop.name), lcm_shop.name, "🍽️")}</div>
           <div>
             <div class="lcm_shop_head_name">${lcm_shop.name}</div>
             <div class="lcm_shop_head_meta">
@@ -163,7 +164,7 @@
         const count = inCart ? inCart.count : 0;
         return `
           <div class="lcm_menu_item">
-            <div class="lcm_menu_emoji">${lcm_menuEmoji[m.category] || "🍽️"}</div>
+            <div class="lcm_menu_emoji">${lcm_renderPic(lcm_getMenuImage(m.name), m.name, lcm_menuEmoji[m.category] || "🍽️")}</div>
             <div class="lcm_menu_info">
               <div class="lcm_menu_name">${m.name}</div>
               <div class="lcm_menu_desc">${m.description || ""}</div>

@@ -120,6 +120,7 @@
     </a>
   </nav>
 
+  <script src="js/images.js"></script>
   <script src="js/common.js"></script>
   <script>
     const lcm_categories = ["全部", "快餐简餐", "汉堡披萨", "奶茶甜点", "火锅烧烤", "咖啡饮品"];
@@ -162,7 +163,7 @@
 
       shopBox.innerHTML = list.map(s => `
         <a class="lcm_list_item" href="detail.html?id=${s.id}">
-          <div class="lcm_list_logo" style="background:${lcm_shopColor[s.category] || "#f0f7ff"}">${lcm_shopEmoji[s.category] || "🍽️"}</div>
+          <div class="lcm_list_logo" style="background:${lcm_shopColor[s.category] || "#f0f7ff"}">${lcm_renderPic(lcm_getShopImage(s.name), s.name, lcm_shopEmoji[s.category] || "🍽️")}</div>
           <div class="lcm_list_info">
             <div class="lcm_list_name">${s.name}</div>
             <div class="lcm_list_meta">

@@ -54,6 +54,7 @@
 
   <footer class="lcm_footer">饿了么 · 搜索 · 高级网页设计三级项目</footer>
 
+  <script src="js/images.js"></script>
   <script src="js/common.js"></script>
   <script>
     const lcm_shopEmoji = { "快餐简餐": "🍜", "汉堡披萨": "🍔", "奶茶甜点": "🧋", "火锅烧烤": "🍲", "咖啡饮品": "☕" };
@@ -106,7 +107,7 @@
         html += `<div class="lcm_sec_title" style="margin-left:0"><span class="lcm_sec_bar" style="width:4px;height:18px;background:var(--lcm_primary);border-radius:2px"></span>商家</div>`;
         html += shops.map(s => `
           <a class="lcm_result_item" href="detail.html?id=${s.id}">
-            <div class="lcm_result_emoji" style="background:${lcm_shopColor[s.category]||"#f4f6f9"}">${lcm_shopEmoji[s.category]||"🍽️"}</div>
+            <div class="lcm_result_emoji" style="background:${lcm_shopColor[s.category]||"#f4f6f9"}">${lcm_renderPic(lcm_getShopImage(s.name), s.name, lcm_shopEmoji[s.category]||"🍽️")}</div>
             <div style="flex:1">
               <div class="lcm_result_name">${s.name}</div>
               <div class="lcm_result_meta">★ ${s.rating} · ${s.category} · 起送 ¥${lcm_fmtPrice(s.min_order)}</div>
@@ -117,7 +118,7 @@
         html += `<div class="lcm_sec_title" style="margin-left:0;margin-top:16px"><span class="lcm_sec_bar" style="width:4px;height:18px;background:var(--lcm_orange);border-radius:2px"></span>菜品</div>`;
         html += menus.map(m => `
           <a class="lcm_result_item" href="detail.html?id=${m.restaurant_id}">
-            <div class="lcm_result_emoji">🍽️</div>
+            <div class="lcm_result_emoji">${lcm_renderPic(lcm_getMenuImage(m.name), m.name, "🍽️")}</div>
             <div style="flex:1">
               <div class="lcm_result_name">${m.name}</div>
               <div class="lcm_result_meta">¥${lcm_fmtPrice(m.price)} · 月售 ${m.monthly_sales || 0}</div>

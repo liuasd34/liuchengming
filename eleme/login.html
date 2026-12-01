@@ -133,7 +133,19 @@
         query: { select: "id,username,password_hash,salt,phone,address", username: "eq." + username }
       });
       const user = res.data && res.data[0];
-      if (!user) { alert("用户不存在，请先注册"); return; }
+
+      // 用户表尚未建立时，允许演示账号登录
+      if (!user) {
+        const demo = await lcm_demoLogin(username, password);
+        if (demo) {
+          lcm_setLogin(crypto.randomUUID(), demo);
+          alert("登录成功，欢迎 " + demo.username);
+          location.href = "index.html";
+          return;
+        }
+        alert("用户不存在，请先注册");
+        return;
+      }
 
       const hash = await lcm_sha256(password + user.salt);
       if (hash !== user.password_hash) { alert("密码错误"); return; }

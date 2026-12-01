@@ -58,19 +58,29 @@ function lcm_esc(s) {
 
 /** 用 count=exact 获取满足条件的记录总数 */
 async function lcm_fetchCount(where) {
-  let url = lcm_REST + "/" + lcm_cfg.table;
-  const qs = Object.entries(where)
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
-    .join("&");
-  if (qs) url += "?" + qs;
-  const res = await fetch(url, {
-    headers: {
-      "apikey": lcm_ANON_KEY,
-      "Authorization": "Bearer " + lcm_ANON_KEY,
-      "Prefer": "count=exact",
-      "Range": "0-0"
-    }
-  });
+  const lcm_buildUrl = (lcm_table) => {
+    let url = lcm_REST + "/" + lcm_table;
+    const qs = Object.entries(where)
+      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+      .join("&");
+    if (qs) url += "?" + qs;
+    return url;
+  };
+  const lcm_headers = {
+    "apikey": lcm_ANON_KEY,
+    "Authorization": "Bearer " + lcm_ANON_KEY,
+    "Prefer": "count=exact",
+    "Range": "0-0"
+  };
+
+  let res = await fetch(lcm_buildUrl(lcm_cfg.table), { headers: lcm_headers });
+
+  // 表不存在时回退旧表名计数
+  const lcm_fb = lcm_TABLE_FALLBACK["/" + lcm_cfg.table];
+  if (!res.ok && lcm_fb) {
+    res = await fetch(lcm_buildUrl(lcm_fb.replace("/", "")), { headers: lcm_headers });
+  }
+
   const cr = res.headers.get("content-range");
   return cr ? parseInt(cr.split("/")[1], 10) : 0;
 }

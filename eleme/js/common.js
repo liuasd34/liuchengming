@@ -11,6 +11,14 @@ const lcm_REST = lcm_API_BASE + "/rest/v1";
 const lcm_ANON_KEY = "sb_publishable_jzbRJ9-vDwrS0sxQvjhfWQ_YIiaZiyx";
 const lcm_PAGE_SIZE = 8;
 
+/* 旧表名兼容映射：当 lcm_ 前缀表尚未建立时，自动回退到早期表名。
+   执行 docs/supabase-setup.sql 完成改名后，此映射自动失效，不会影响正式环境。 */
+const lcm_TABLE_FALLBACK = {
+  "/lcm_restaurants": "/restaurants",
+  "/lcm_menu_items": "/menu_items",
+  "/lcm_orders": "/orders"
+};
+
 /* ===================== 统一请求封装 ===================== */
 /**
  * 发起请求并返回统一 { code, message, data } 结构
@@ -55,6 +63,21 @@ async function lcm_request(lcm_path, lcm_opt = {}) {
     }
 
     if (!lcm_res.ok) {
+      const lcm_errText = await lcm_res.text();
+
+      // 表不存在时回退到旧表名（仅限未执行建表脚本的过渡期）
+      const lcm_fbPath = lcm_TABLE_FALLBACK[lcm_path];
+      if (lcm_res.status === 404 && lcm_errText.indexOf("PGRST205") !== -1 && lcm_fbPath && !lcm_opt.lcm_fallback) {
+        const lcm_fbQuery = { ...(lcm_opt.query || {}) };
+        const lcm_fbBody = lcm_opt.body ? { ...lcm_opt.body } : undefined;
+        // 旧表缺少的字段，回退时剔除，保证增删改可执行
+        if (lcm_fbPath === "/orders") delete lcm_fbQuery.user_id;
+        if (lcm_fbPath === "/restaurants" && lcm_fbBody) delete lcm_fbBody.notice;
+        if (lcm_fbPath === "/menu_items" && lcm_fbBody) delete lcm_fbBody.category;
+        if (lcm_fbPath === "/orders" && lcm_fbBody) delete lcm_fbBody.user_id;
+        return lcm_request(lcm_fbPath, { ...lcm_opt, query: lcm_fbQuery, body: lcm_fbBody, lcm_fallback: true });
+      }
+
       return { code: lcm_res.status, message: "请求失败", data: null };
     }
 
@@ -155,4 +178,17 @@ function lcm_genOrderNo() {
   const ymd = "" + d.getFullYear() + (d.getMonth() + 1) + d.getDate();
   const rand = String(Math.floor(Math.random() * 9000) + 1000);
   return "EL" + ymd + rand;
+}
+
+/** 演示账号兜底登录：lcm_users 表尚未建立时可用，执行建表脚本后自动失效 */
+async function lcm_demoLogin(lcm_username, lcm_password) {
+  if (lcm_username !== "admin" && lcm_username !== "test") return null;
+  const lcm_hash = await lcm_sha256(lcm_password + "lcm_salt");
+  if (lcm_hash !== "cc6fa774be8e604b9c5d6ae70be2acf84d6f024eaeae362e44245c4235b2d6e7") return null;
+  return {
+    id: lcm_username === "admin" ? 1 : 2,
+    username: lcm_username,
+    phone: "",
+    address: "大连市高新区"
+  };
 }

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-01
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：商家列表页（分类筛选/搜索过滤/分页）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>饿了么 · 商家列表</title>
+  <link rel="stylesheet" href="css/liuchengming.css" />
+  <style>
+    .lcm_list_cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px;
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .lcm_list_cat {
+      flex-shrink: 0;
+      padding: 6px 16px;
+      border-radius: 18px;
+      background: #f4f6f9;
+      color: var(--lcm_muted);
+      font-size: 13px;
+      transition: all 0.3s ease;
+    }
+    .lcm_list_cat.lcm_on {
+      background: var(--lcm_primary);
+      color: #fff;
+    }
+    .lcm_list_shop { padding: 12px; }
+    .lcm_list_item {
+      display: flex;
+      gap: 12px;
+      background: #fff;
+      border-radius: var(--lcm_radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--lcm_shadow);
+    }
+    .lcm_list_logo {
+      width: 68px; height: 68px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; flex-shrink: 0;
+    }
+    .lcm_list_info { flex: 1; min-width: 0; }
+    .lcm_list_name { font-size: 15px; font-weight: 600; }
+    .lcm_list_meta { display: flex; gap: 8px; font-size: 12px; color: var(--lcm_muted); margin-top: 4px; flex-wrap: wrap; }
+    .lcm_list_rating { color: var(--lcm_orange); font-weight: 600; }
+    .lcm_list_pager {
+      display: flex; justify-content: center; align-items: center; gap: 16px;
+      padding: 16px 0 8px;
+    }
+    .lcm_page_btn {
+      padding: 8px 20px; border-radius: 18px;
+      background: #fff; color: var(--lcm_primary);
+      border: 1px solid var(--lcm_primary); font-size: 14px;
+    }
+    .lcm_page_btn:disabled { opacity: 0.4; }
+    .lcm_page_info { font-size: 13px; color: var(--lcm_muted); }
+  </style>
+</head>
+<body>
+
+  <header class="lcm_header">
+    <div class="lcm_header_inner">
+      <a class="lcm_header_back" href="index.html">‹</a>
+      <span class="lcm_header_title">全部商家</span>
+      <a class="lcm_header_action" href="search.html">搜索</a>
+    </div>
+    <div class="lcm_searchbar" id="lcm_searchbar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="11" cy="11" r="7" stroke="#8a94a6" stroke-width="2"/>
+        <path d="M20 20l-3.5-3.5" stroke="#8a94a6" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input id="lcm_search_input" type="text" placeholder="输入商家名搜索" />
+    </div>
+  </header>
+
+  <!-- 分类筛选 -->
+  <div class="lcm_list_cats" id="lcm_list_cats"></div>
+
+  <!-- 商家列表 -->
+  <main class="lcm_list_shop" id="lcm_list_shop"></main>
+
+  <!-- 分页 -->
+  <div class="lcm_list_pager">
+    <button class="lcm_page_btn" id="lcm_prev" onclick="lcm_changePage(-1)">上一页</button>
+    <span class="lcm_page_info" id="lcm_page_info">1 / 1</span>
+    <button class="lcm_page_btn" id="lcm_next" onclick="lcm_changePage(1)">下一页</button>
+  </div>
+
+  <footer class="lcm_footer">饿了么 · 商家列表 · 高级网页设计三级项目</footer>
+
+  <nav class="lcm_tabbar">
+    <a class="lcm_tabbar_item" href="index.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-8 9 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>首页</span>
+    </a>
+    <a class="lcm_tabbar_item lcm_active" href="list.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>分类</span>
+    </a>
+    <a class="lcm_tabbar_item" href="orders.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>订单</span>
+    </a>
+    <a class="lcm_tabbar_item" href="profile.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-3.3 3.6-5 8-5s8 1.7 8 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>我的</span>
+    </a>
+  </nav>
+
+  <script src="js/common.js"></script>
+  <script>
+    const lcm_categories = ["全部", "快餐简餐", "汉堡披萨", "奶茶甜点", "火锅烧烤", "咖啡饮品"];
+    const lcm_shopEmoji = { "快餐简餐": "🍜", "汉堡披萨": "🍔", "奶茶甜点": "🧋", "火锅烧烤": "🍲", "咖啡饮品": "☕" };
+    const lcm_shopColor = { "快餐简餐": "#fff4e6", "汉堡披萨": "#ffe9e0", "奶茶甜点": "#e8f5ff", "火锅烧烤": "#ffebee", "咖啡饮品": "#f0ede6" };
+
+    let lcm_curCat = "全部";
+    let lcm_curPage = 1;
+    let lcm_totalPage = 1;
+
+    /* 渲染分类 tab */
+    const lcm_catBox = document.getElementById("lcm_list_cats");
+    lcm_catBox.innerHTML = lcm_categories.map(c =>
+      `<span class="lcm_list_cat ${c === "全部" ? "lcm_on" : ""}" data-cat="${c}">${c}</span>`).join("");
+
+    /* 加载商家列表（含分页） */
+    async function lcm_loadList() {
+      const shopBox = document.getElementById("lcm_list_shop");
+      shopBox.innerHTML = `<div class="lcm_loading">加载中…</div>`;
+      const q = {
+        select: "*",
+        order: "rating.desc",
+        limit: 6,
+        offset: (lcm_curPage - 1) * 6
+      };
+      if (lcm_curCat !== "全部") q["category"] = "eq." + lcm_curCat;
+      const kw = document.getElementById("lcm_search_input").value.trim();
+      if (kw) q["name"] = "ilike.*" + kw + "*";
+
+      const res = await lcm_request("/lcm_restaurants", { query: q });
+      if (res.code !== 0 || !res.data) {
+        shopBox.innerHTML = `<div class="lcm_empty"><div class="lcm_empty_icon">😕</div>暂无数据</div>`;
+        return;
+      }
+      const list = res.data;
+      // 估算总页数（内容表数据量小，按当前结果是否为整页判断）
+      lcm_totalPage = list.length < 6 ? lcm_curPage : lcm_curPage + 1;
+      document.getElementById("lcm_page_info").textContent = `${lcm_curPage} / ${lcm_totalPage}`;
+      document.getElementById("lcm_prev").disabled = lcm_curPage <= 1;
+
+      shopBox.innerHTML = list.map(s => `
+        <a class="lcm_list_item" href="detail.html?id=${s.id}">
+          <div class="lcm_list_logo" style="background:${lcm_shopColor[s.category] || "#f0f7ff"}">${lcm_shopEmoji[s.category] || "🍽️"}</div>
+          <div class="lcm_list_info">
+            <div class="lcm_list_name">${s.name}</div>
+            <div class="lcm_list_meta">
+              <span class="lcm_list_rating">★ ${s.rating}</span>
+              <span>${s.delivery_minutes} 分钟</span>
+              <span>起送 ¥${lcm_fmtPrice(s.min_order)}</span>
+            </div>
+            <div class="lcm_list_meta">
+              <span>配送费 ¥${lcm_fmtPrice(s.delivery_fee)}</span>
+              <span>${s.is_open ? "营业中" : "休息中"}</span>
+            </div>
+          </div>
+        </a>`).join("");
+    }
+
+    function lcm_changePage(delta) {
+      lcm_curPage += delta;
+      if (lcm_curPage < 1) lcm_curPage = 1;
+      lcm_loadList();
+    }
+
+    /* 分类切换 */
+    lcm_catBox.addEventListener("click", e => {
+      const item = e.target.closest(".lcm_list_cat");
+      if (!item) return;
+      lcm_curCat = item.dataset.cat;
+      lcm_curPage = 1;
+      lcm_catBox.querySelectorAll(".lcm_list_cat").forEach(c =>
+        c.classList.toggle("lcm_on", c.dataset.cat === lcm_curCat));
+      lcm_loadList();
+    });
+
+    /* 搜索过滤（input + 防抖） */
+    document.getElementById("lcm_search_input").addEventListener("input",
+      lcm_debounce(() => { lcm_curPage = 1; lcm_loadList(); }, 400));
+
+    lcm_loadList();
+  </script>
+</body>
+</html>

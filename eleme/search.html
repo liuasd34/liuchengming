@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-01
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：搜索结果页（关键词搜索/历史记录/结果过滤）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>饿了么 · 搜索</title>
+  <link rel="stylesheet" href="css/liuchengming.css" />
+  <style>
+    .lcm_search_head { background: #fff; padding: 12px; border-bottom: 1px solid var(--lcm_border); }
+    .lcm_search_bar { display: flex; align-items: center; gap: 8px; background: #f4f6f9; border-radius: 20px; padding: 8px 14px; }
+    .lcm_search_bar input { flex: 1; border: none; background: transparent; font-size: 14px; }
+    .lcm_hist { padding: 12px; }
+    .lcm_hist_title { display: flex; justify-content: space-between; font-size: 13px; color: var(--lcm_muted); margin-bottom: 10px; }
+    .lcm_hist_tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lcm_hist_tag { padding: 6px 14px; border-radius: 16px; background: #f4f6f9; font-size: 13px; }
+    .lcm_result { padding: 12px; }
+    .lcm_result_item {
+      display: flex; gap: 12px; align-items: center; background: #fff;
+      border-radius: var(--lcm_radius); padding: 12px; margin-bottom: 10px; box-shadow: var(--lcm_shadow);
+    }
+    .lcm_result_emoji { font-size: 32px; width: 48px; height: 48px; border-radius: 10px; background: #f4f6f9; display: flex; align-items: center; justify-content: center; }
+    .lcm_result_name { font-size: 15px; font-weight: 600; }
+    .lcm_result_meta { font-size: 12px; color: var(--lcm_muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <header class="lcm_search_head">
+    <div class="lcm_search_bar">
+      <a href="index.html" style="color:#8a94a6">‹</a>
+      <input id="lcm_search_input" type="text" placeholder="搜索商家或菜品" autofocus />
+      <button class="lcm_btn lcm_btn_primary" style="padding:6px 16px" onclick="lcm_doSearch()">搜索</button>
+    </div>
+  </header>
+
+  <!-- 搜索历史 -->
+  <div class="lcm_hist" id="lcm_hist" style="display:none">
+    <div class="lcm_hist_title">
+      <span>搜索历史</span>
+      <span onclick="lcm_clearHist()" style="cursor:pointer">清空</span>
+    </div>
+    <div class="lcm_hist_tags" id="lcm_hist_tags"></div>
+  </div>
+
+  <!-- 搜索结果 -->
+  <main class="lcm_result" id="lcm_result"></main>
+
+  <footer class="lcm_footer">饿了么 · 搜索 · 高级网页设计三级项目</footer>
+
+  <script src="js/common.js"></script>
+  <script>
+    const lcm_shopEmoji = { "快餐简餐": "🍜", "汉堡披萨": "🍔", "奶茶甜点": "🧋", "火锅烧烤": "🍲", "咖啡饮品": "☕" };
+    const lcm_shopColor = { "快餐简餐": "#fff4e6", "汉堡披萨": "#ffe9e0", "奶茶甜点": "#e8f5ff", "火锅烧烤": "#ffebee", "咖啡饮品": "#f0ede6" };
+    const lcm_HIST_KEY = "lcm_search_hist";
+
+    function lcm_getHist() { return JSON.parse(localStorage.getItem(lcm_HIST_KEY) || "[]"); }
+    function lcm_setHist(arr) { localStorage.setItem(lcm_HIST_KEY, JSON.stringify(arr)); }
+    function lcm_addHist(kw) {
+      let arr = lcm_getHist().filter(x => x !== kw);
+      arr.unshift(kw);
+      arr = arr.slice(0, 8);
+      lcm_setHist(arr);
+      lcm_renderHist();
+    }
+    function lcm_clearHist() { lcm_setHist([]); lcm_renderHist(); }
+
+    function lcm_renderHist() {
+      const arr = lcm_getHist();
+      const box = document.getElementById("lcm_hist");
+      if (!arr.length) { box.style.display = "none"; return; }
+      box.style.display = "block";
+      document.getElementById("lcm_hist_tags").innerHTML = arr.map(k =>
+        `<span class="lcm_hist_tag" onclick="lcm_searchFromHist('${k}')">${k}</span>`).join("");
+    }
+
+    function lcm_searchFromHist(kw) {
+      document.getElementById("lcm_search_input").value = kw;
+      lcm_doSearch();
+    }
+
+    async function lcm_doSearch() {
+      const kw = document.getElementById("lcm_search_input").value.trim();
+      if (!kw) { alert("请输入关键词"); return; }
+      lcm_addHist(kw);
+      const box = document.getElementById("lcm_result");
+      box.innerHTML = `<div class="lcm_loading">搜索中…</div>`;
+
+      // 同时搜商家和菜品
+      const [shopRes, menuRes] = await Promise.all([
+        lcm_request("/lcm_restaurants", { query: { select: "*", name: "ilike.*" + kw + "*" } }),
+        lcm_request("/lcm_menu_items", { query: { select: "*,lcm_restaurants(name)" } })
+      ]);
+
+      const shops = (shopRes.data || []);
+      const menus = (menuRes.data || []).filter(m => (m.name || "").indexOf(kw) !== -1);
+
+      let html = "";
+      if (shops.length) {
+        html += `<div class="lcm_sec_title" style="margin-left:0"><span class="lcm_sec_bar" style="width:4px;height:18px;background:var(--lcm_primary);border-radius:2px"></span>商家</div>`;
+        html += shops.map(s => `
+          <a class="lcm_result_item" href="detail.html?id=${s.id}">
+            <div class="lcm_result_emoji" style="background:${lcm_shopColor[s.category]||"#f4f6f9"}">${lcm_shopEmoji[s.category]||"🍽️"}</div>
+            <div style="flex:1">
+              <div class="lcm_result_name">${s.name}</div>
+              <div class="lcm_result_meta">★ ${s.rating} · ${s.category} · 起送 ¥${lcm_fmtPrice(s.min_order)}</div>
+            </div>
+          </a>`).join("");
+      }
+      if (menus.length) {
+        html += `<div class="lcm_sec_title" style="margin-left:0;margin-top:16px"><span class="lcm_sec_bar" style="width:4px;height:18px;background:var(--lcm_orange);border-radius:2px"></span>菜品</div>`;
+        html += menus.map(m => `
+          <a class="lcm_result_item" href="detail.html?id=${m.restaurant_id}">
+            <div class="lcm_result_emoji">🍽️</div>
+            <div style="flex:1">
+              <div class="lcm_result_name">${m.name}</div>
+              <div class="lcm_result_meta">¥${lcm_fmtPrice(m.price)} · 月售 ${m.monthly_sales || 0}</div>
+            </div>
+          </a>`).join("");
+      }
+      if (!html) html = `<div class="lcm_empty"><div class="lcm_empty_icon">🔍</div>未找到「${kw}」相关结果</div>`;
+      box.innerHTML = html;
+    }
+
+    document.getElementById("lcm_search_input").addEventListener("keydown", e => {
+      if (e.key === "Enter") lcm_doSearch();
+    });
+
+    lcm_renderHist();
+  </script>
+</body>
+</html>

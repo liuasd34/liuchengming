@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-01
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：个人中心（用户信息/功能入口/退出登录）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>饿了么 · 我的</title>
+  <link rel="stylesheet" href="css/liuchengming.css" />
+  <style>
+    .lcm_profile_head {
+      background: linear-gradient(135deg, #0089ff, #00b3ff);
+      color: #fff; padding: 24px 16px; display: flex; gap: 14px; align-items: center;
+    }
+    .lcm_profile_avatar {
+      width: 60px; height: 60px; border-radius: 50%; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; color: var(--lcm_primary); font-weight: 700;
+    }
+    .lcm_profile_name { font-size: 18px; font-weight: 700; }
+    .lcm_profile_sub { font-size: 12px; opacity: 0.9; margin-top: 4px; }
+    .lcm_profile_menu { margin: 16px 12px; background: #fff; border-radius: var(--lcm_radius); box-shadow: var(--lcm_shadow); overflow: hidden; }
+    .lcm_profile_item {
+      display: flex; align-items: center; gap: 12px; padding: 15px 16px;
+      border-bottom: 1px solid var(--lcm_border); font-size: 15px;
+    }
+    .lcm_profile_item:last-child { border-bottom: none; }
+    .lcm_profile_item .lcm_item_icon { font-size: 20px; width: 24px; text-align: center; }
+    .lcm_profile_item .lcm_item_arrow { margin-left: auto; color: #c0c6d0; }
+    .lcm_logout_btn { margin: 24px 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- 用户信息 -->
+  <div class="lcm_profile_head">
+    <div class="lcm_profile_avatar" id="lcm_avatar">饿</div>
+    <div>
+      <div class="lcm_profile_name" id="lcm_name">未登录</div>
+      <div class="lcm_profile_sub" id="lcm_sub">点击登录享受更多服务</div>
+    </div>
+  </div>
+
+  <!-- 功能菜单 -->
+  <div class="lcm_profile_menu">
+    <a class="lcm_profile_item" href="orders.html">
+      <span class="lcm_item_icon">📋</span>我的订单<span class="lcm_item_arrow">›</span>
+    </a>
+    <div class="lcm_profile_item">
+      <span class="lcm_item_icon">⭐</span>我的收藏<span class="lcm_item_arrow">›</span>
+    </div>
+    <div class="lcm_profile_item">
+      <span class="lcm_item_icon">📍</span>收货地址<span class="lcm_item_arrow">›</span>
+    </div>
+    <div class="lcm_profile_item">
+      <span class="lcm_item_icon">⚙️</span>设置<span class="lcm_item_arrow">›</span>
+    </div>
+    <div class="lcm_profile_item">
+      <span class="lcm_item_icon">❓</span>帮助与反馈<span class="lcm_item_arrow">›</span>
+    </div>
+  </div>
+
+  <!-- 登录/退出 -->
+  <div class="lcm_logout_btn" id="lcm_action_btn"></div>
+
+  <footer class="lcm_footer">饿了么 · 个人中心 · 高级网页设计三级项目</footer>
+
+  <nav class="lcm_tabbar">
+    <a class="lcm_tabbar_item" href="index.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-8 9 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>首页</span>
+    </a>
+    <a class="lcm_tabbar_item" href="list.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>分类</span>
+    </a>
+    <a class="lcm_tabbar_item" href="orders.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>订单</span>
+    </a>
+    <a class="lcm_tabbar_item lcm_active" href="profile.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-3.3 3.6-5 8-5s8 1.7 8 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>我的</span>
+    </a>
+  </nav>
+
+  <script src="js/common.js"></script>
+  <script>
+    /* ===== 个人中心：登录态展示 + 退出 ===== */
+    function lcm_renderProfile() {
+      const user = lcm_getUser();
+      const btnBox = document.getElementById("lcm_action_btn");
+      if (lcm_isLogin() && user) {
+        document.getElementById("lcm_avatar").textContent = user.username.charAt(0).toUpperCase();
+        document.getElementById("lcm_name").textContent = user.username;
+        document.getElementById("lcm_sub").textContent = (user.phone || "未绑定手机") + (user.address ? " · " + user.address : "");
+        btnBox.innerHTML = `<button class="lcm_btn lcm_btn_outline lcm_btn_block" onclick="lcm_doLogout()">退出登录</button>`;
+      } else {
+        document.getElementById("lcm_avatar").textContent = "饿";
+        document.getElementById("lcm_name").textContent = "未登录";
+        document.getElementById("lcm_sub").textContent = "点击登录享受更多服务";
+        btnBox.innerHTML = `<button class="lcm_btn lcm_btn_primary lcm_btn_block" onclick="location.href='login.html'">立即登录</button>`;
+      }
+    }
+
+    function lcm_doLogout() {
+      lcm_logout();
+      lcm_renderProfile();
+      alert("已退出登录");
+    }
+
+    lcm_renderProfile();
+  </script>
+</body>
+</html>

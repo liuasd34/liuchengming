@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-01
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：AI 智能点餐推荐（LLM 调用 + 本地规则引擎降级）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>饿了么 · AI 智能点餐</title>
+  <link rel="stylesheet" href="css/liuchengming.css" />
+  <style>
+    /* ===== AI 点餐专属样式（类名 lcm_ 前缀） ===== */
+    .lcm_ai_wrap {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 120px);
+      padding: 12px;
+    }
+    .lcm_ai_chat {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 8px;
+    }
+    .lcm_ai_msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: break-word;
+      animation: lcm_ai_in 0.3s ease;
+    }
+    @keyframes lcm_ai_in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .lcm_ai_bot {
+      align-self: flex-start;
+      background: #fff;
+      color: var(--lcm_text);
+      border-bottom-left-radius: 4px;
+      box-shadow: var(--lcm_shadow);
+    }
+    .lcm_ai_user {
+      align-self: flex-end;
+      background: var(--lcm_primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    /* 快捷提示词 */
+    .lcm_ai_chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 0;
+    }
+    .lcm_ai_chip {
+      padding: 7px 14px;
+      border-radius: 18px;
+      background: #fff;
+      color: var(--lcm_primary);
+      font-size: 13px;
+      border: 1px solid var(--lcm_primary);
+      transition: all 0.3s ease;
+    }
+    .lcm_ai_chip:active { background: var(--lcm_primary); color: #fff; }
+    /* 输入栏 */
+    .lcm_ai_inputbar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      border-top: 1px solid var(--lcm_border);
+    }
+    .lcm_ai_inputbar input {
+      flex: 1;
+      border: 1px solid var(--lcm_border);
+      border-radius: 20px;
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+    .lcm_ai_inputbar input:focus { border-color: var(--lcm_primary); }
+    .lcm_ai_send {
+      background: var(--lcm_primary);
+      color: #fff;
+      border-radius: 20px;
+      padding: 0 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .lcm_ai_send:active { background: var(--lcm_primary_dark); }
+  </style>
+</head>
+<body>
+
+  <!-- 页头 -->
+  <header class="lcm_header">
+    <div class="lcm_header_inner">
+      <a class="lcm_header_back" href="index.html">‹</a>
+      <span class="lcm_header_title">AI 智能点餐</span>
+      <span class="lcm_header_action">🤖</span>
+    </div>
+  </header>
+
+  <!-- 主体 -->
+  <main class="lcm_ai_wrap">
+    <div class="lcm_ai_chat" id="lcm_ai_chat"></div>
+    <div class="lcm_ai_chips" id="lcm_ai_chips"></div>
+  </main>
+
+  <!-- 输入栏 -->
+  <div class="lcm_ai_inputbar">
+    <input id="lcm_ai_input" type="text" placeholder="描述口味/预算，如：想吃辣、预算30元" />
+    <button class="lcm_ai_send" onclick="lcm_ai_send()">发送</button>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    /* ===================== AI 点餐推荐 ===================== */
+    /* 可选配置：填入大模型 API Key 后启用真实 LLM 调用（阿里云百炼 OpenAI 兼容模式）。
+       留空则自动降级为本地规则引擎（开箱即用，无需 Key）。 */
+    const lcm_AI_KEY = "";
+    const lcm_AI_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
+    const lcm_AI_MODEL = "qwen-plus";
+
+    let lcm_ai_cache = null;
+
+    /* 快捷提示词 */
+    const lcm_ai_chips = ["想吃辣的", "预算 30 元内", "想喝奶茶", "人气推荐", "推荐低热量"];
+    const lcm_ai_chipBox = document.getElementById("lcm_ai_chips");
+    lcm_ai_chipBox.innerHTML = lcm_ai_chips.map(c =>
+      `<button class="lcm_ai_chip" data-c="${c}">${c}</button>`).join("");
+    lcm_ai_chipBox.addEventListener("click", e => {
+      const chip = e.target.closest(".lcm_ai_chip");
+      if (!chip) return;
+      document.getElementById("lcm_ai_input").value = chip.dataset.c;
+      lcm_ai_send();
+    });
+
+    /* 输入框回车发送 */
+    document.getElementById("lcm_ai_input").addEventListener("keydown", e => {
+      if (e.key === "Enter") lcm_ai_send();
+    });
+
+    /* 预加载商家 + 菜品数据 */
+    async function lcm_ai_loadData() {
+      if (lcm_ai_cache) return lcm_ai_cache;
+      const [rRes, mRes] = await Promise.all([
+        lcm_request("/lcm_restaurants", { query: { select: "id,name,category,rating" } }),
+        lcm_request("/lcm_menu_items", { query: { select: "id,restaurant_id,name,price,monthly_sales,category,is_spicy" } })
+      ]);
+      lcm_ai_cache = { restaurants: rRes.data || [], menus: mRes.data || [] };
+      return lcm_ai_cache;
+    }
+
+    /* 真实 LLM 调用（未配置 Key 时返回 null） */
+    async function lcm_callLLM(messages) {
+      if (!lcm_AI_KEY) return null;
+      try {
+        const res = await fetch(lcm_AI_URL, {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + lcm_AI_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: lcm_AI_MODEL, messages })
+        });
+        const data = await res.json();
+        return data.choices && data.choices[0].message.content;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /* 本地规则引擎（降级方案）：预算/辣味/关键词筛选 + 销量排序 */
+    function lcm_ai_local(input) {
+      const { restaurants, menus } = lcm_ai_cache;
+      const rMap = {};
+      restaurants.forEach(r => { rMap[r.id] = r.name; });
+
+      let list = menus.map(m => ({ ...m, restaurant_name: rMap[m.restaurant_id] || ("商家" + m.restaurant_id) }));
+
+      const bm = input.match(/(\d+)\s*元/);
+      if (bm) list = list.filter(m => m.price <= Number(bm[1]));
+
+      if (/辣/.test(input)) list = list.filter(m => m.is_spicy);
+
+      const kw = ["奶茶", "咖啡", "汉堡", "火锅", "烧烤", "面", "饭", "粥", "小吃", "甜品", "饮品", "主食"];
+      const hit = kw.find(k => input.includes(k));
+      if (hit) {
+        list = list.filter(m =>
+          (m.category || "").includes(hit) ||
+          (m.restaurant_name || "").includes(hit) ||
+          (m.name || "").includes(hit));
+      }
+
+      list.sort((a, b) => (b.monthly_sales || 0) - (a.monthly_sales || 0));
+      return list.slice(0, 3);
+    }
+
+    function lcm_ai_format(list, input) {
+      if (!list.length) return "😅 暂时没找到特别匹配的，换个口味或预算再试试吧～";
+      return "为你挑了这几道 👇<br><br>" + list.map(m =>
+        `🍽️ <b>${m.name}</b>（${m.restaurant_name}）<br>　　¥${lcm_fmtPrice(m.price)} · 月售 ${m.monthly_sales || 0}${m.is_spicy ? " · 🌶️ 辣" : ""}`
+      ).join("<br><br>");
+    }
+
+    /* 获取推荐结果：优先真实 LLM，降级本地引擎 */
+    async function lcm_ai_reply(input) {
+      const data = await lcm_ai_loadData();
+      if (lcm_AI_KEY) {
+        const prompt = "你是饿了么智能点餐助手。用户需求：" + input +
+          "。可选菜品（含商家/价格/月售/是否辣）：" + JSON.stringify(data.menus.slice(0, 30)) +
+          "。请推荐 3 道最合适的菜品，并简要说明理由，控制在 100 字内。";
+        const llm = await lcm_callLLM([{ role: "user", content: prompt }]);
+        if (llm) return llm;
+      }
+      return lcm_ai_format(lcm_ai_local(input), input);
+    }
+
+    /* 消息渲染 */
+    function lcm_ai_push(role, html) {
+      const box = document.getElementById("lcm_ai_chat");
+      const div = document.createElement("div");
+      div.className = "lcm_ai_msg " + (role === "user" ? "lcm_ai_user" : "lcm_ai_bot");
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    async function lcm_ai_send() {
+      const input = document.getElementById("lcm_ai_input");
+      const v = input.value.trim();
+      if (!v) return;
+      lcm_ai_push("user", v);
+      input.value = "";
+      const thinking = lcm_ai_push("bot", "🤔 正在为你挑选…");
+      const reply = await lcm_ai_reply(v);
+      thinking.innerHTML = reply;
+      document.getElementById("lcm_ai_chat").scrollTop =
+        document.getElementById("lcm_ai_chat").scrollHeight;
+    }
+
+    /* 欢迎语 */
+    lcm_ai_push("bot", "你好，我是饿了么 AI 点餐助手 🤖<br>告诉我你的<b>口味 / 预算 / 想吃什么</b>，我帮你推荐～");
+    lcm_ai_loadData();
+  </script>
+</body>
+</html>

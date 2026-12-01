@@ -1,0 +1,312 @@
+/*!
+ * 饿了么三级项目 —— 全局公共样式 liuchengming.css
+ * 作者：刘城铭
+ * 学号：24002120607
+ * 功能：全局重置、主题变量、页头页脚、底部导航、卡片、按钮、表单
+ */
+
+/* ===================== 变量与重置 ===================== */
+:root {
+  --lcm_primary: #0089ff;
+  --lcm_primary_dark: #0069d9;
+  --lcm_orange: #ff9a26;
+  --lcm_green: #16b07a;
+  --lcm_red: #ff5f5f;
+  --lcm_bg: #f4f6f9;
+  --lcm_card: #ffffff;
+  --lcm_text: #232a35;
+  --lcm_muted: #8a94a6;
+  --lcm_border: #eef0f4;
+  --lcm_radius: 12px;
+  --lcm_shadow: 0 4px 16px rgba(35, 42, 53, 0.06);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--lcm_bg);
+  color: var(--lcm_text);
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  padding-bottom: 70px; /* 给底部导航留空间 */
+  line-height: 1.5;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+/* ===================== 页头 ===================== */
+.lcm_header {
+  background: linear-gradient(135deg, #0089ff 0%, #00b3ff 100%);
+  color: #fff;
+  padding: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.lcm_header_inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lcm_header_back {
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  padding: 2px 6px;
+}
+
+.lcm_header_title {
+  font-size: 18px;
+  font-weight: 600;
+  flex: 1;
+  letter-spacing: 0.5px;
+}
+
+.lcm_header_action {
+  color: #fff;
+  font-size: 14px;
+}
+
+/* 顶部搜索条 */
+.lcm_searchbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 7px 14px;
+  margin-top: 12px;
+  color: var(--lcm_muted);
+}
+
+.lcm_searchbar input {
+  flex: 1;
+  border: none;
+  font-size: 14px;
+  color: var(--lcm_text);
+  background: transparent;
+}
+
+/* ===================== 页脚 ===================== */
+.lcm_footer {
+  text-align: center;
+  padding: 20px 16px;
+  color: var(--lcm_muted);
+  font-size: 12px;
+}
+
+.lcm_footer_link {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--lcm_primary);
+}
+
+/* ===================== 底部导航 ===================== */
+.lcm_tabbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  display: flex;
+  border-top: 1px solid var(--lcm_border);
+  z-index: 200;
+}
+
+.lcm_tabbar_item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 0 6px;
+  color: var(--lcm_muted);
+  font-size: 11px;
+}
+
+.lcm_tabbar_item .lcm_tab_icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.lcm_tabbar_item.lcm_active {
+  color: var(--lcm_primary);
+  font-weight: 600;
+}
+
+/* ===================== 卡片 ===================== */
+.lcm_card {
+  background: var(--lcm_card);
+  border-radius: var(--lcm_radius);
+  box-shadow: var(--lcm_shadow);
+  overflow: hidden;
+}
+
+/* ===================== 按钮 ===================== */
+.lcm_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 22px;
+  font-size: 15px;
+  padding: 11px 22px;
+  transition: all 0.3s ease;
+}
+
+.lcm_btn_primary {
+  background: var(--lcm_primary);
+  color: #fff;
+}
+
+.lcm_btn_primary:active {
+  background: var(--lcm_primary_dark);
+}
+
+.lcm_btn_block {
+  width: 100%;
+}
+
+.lcm_btn_outline {
+  background: #fff;
+  color: var(--lcm_primary);
+  border: 1px solid var(--lcm_primary);
+}
+
+/* ===================== 表单 ===================== */
+.lcm_form_item {
+  margin-bottom: 16px;
+}
+
+.lcm_form_item label {
+  display: block;
+  font-size: 13px;
+  color: var(--lcm_muted);
+  margin-bottom: 6px;
+}
+
+.lcm_input {
+  width: 100%;
+  border: 1px solid var(--lcm_border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 15px;
+  background: #fff;
+  transition: border-color 0.3s ease;
+}
+
+.lcm_input:focus {
+  border-color: var(--lcm_primary);
+}
+
+.lcm_input.lcm_error {
+  border-color: var(--lcm_red);
+}
+
+.lcm_form_tip {
+  display: none;
+  font-size: 12px;
+  color: var(--lcm_red);
+  margin-top: 4px;
+}
+
+.lcm_form_tip.lcm_show {
+  display: block;
+}
+
+/* ===================== 通用工具类 ===================== */
+.lcm_text_primary { color: var(--lcm_primary); }
+.lcm_text_muted { color: var(--lcm_muted); }
+.lcm_text_orange { color: var(--lcm_orange); }
+.lcm_bold { font-weight: 600; }
+.lcm_flex { display: flex; align-items: center; }
+.lcm_flex_between { display: flex; align-items: center; justify-content: space-between; }
+.lcm_gap_8 { gap: 8px; }
+.lcm_gap_12 { gap: 12px; }
+.lcm_mt_12 { margin-top: 12px; }
+.lcm_mt_16 { margin-top: 16px; }
+.lcm_mt_24 { margin-top: 24px; }
+.lcm_p_16 { padding: 16px; }
+.lcm_ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===================== 加载与空状态 ===================== */
+.lcm_loading {
+  text-align: center;
+  padding: 40px 0;
+  color: var(--lcm_muted);
+  font-size: 14px;
+}
+
+.lcm_empty {
+  text-align: center;
+  padding: 48px 0;
+  color: var(--lcm_muted);
+}
+
+.lcm_empty .lcm_empty_icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+/* ===================== 返回顶部 ===================== */
+.lcm_totop {
+  position: fixed;
+  right: 16px;
+  bottom: 90px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--lcm_primary);
+  color: #fff;
+  font-size: 20px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 137, 255, 0.4);
+  z-index: 150;
+}

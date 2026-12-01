@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-01
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：我的订单页（登录态校验/状态筛选/订单列表）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>饿了么 · 我的订单</title>
+  <link rel="stylesheet" href="css/liuchengming.css" />
+  <style>
+    .lcm_order_cats { display: flex; background: #fff; border-bottom: 1px solid var(--lcm_border); }
+    .lcm_order_cat { flex: 1; text-align: center; padding: 12px 0; font-size: 14px; color: var(--lcm_muted); position: relative; transition: color 0.3s ease; }
+    .lcm_order_cat.lcm_on { color: var(--lcm_primary); font-weight: 600; }
+    .lcm_order_cat.lcm_on::after {
+      content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 24px; height: 3px; border-radius: 2px; background: var(--lcm_primary);
+    }
+    .lcm_order_list { padding: 12px; }
+    .lcm_order_card { background: #fff; border-radius: var(--lcm_radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--lcm_shadow); }
+    .lcm_order_top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--lcm_muted); }
+    .lcm_order_status { color: var(--lcm_orange); font-weight: 600; }
+    .lcm_order_items { margin: 10px 0; font-size: 14px; color: var(--lcm_text); }
+    .lcm_order_bottom { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .lcm_order_total { font-weight: 700; }
+    .lcm_order_total span { color: var(--lcm_red); font-size: 16px; }
+  </style>
+</head>
+<body>
+
+  <header class="lcm_header">
+    <div class="lcm_header_inner">
+      <a class="lcm_header_back" href="javascript:history.back()">‹</a>
+      <span class="lcm_header_title">我的订单</span>
+      <a class="lcm_header_action" href="index.html">首页</a>
+    </div>
+  </header>
+
+  <!-- 状态筛选 -->
+  <div class="lcm_order_cats" id="lcm_order_cats"></div>
+
+  <!-- 订单列表 -->
+  <main class="lcm_order_list" id="lcm_order_list"></main>
+
+  <footer class="lcm_footer">饿了么 · 我的订单 · 高级网页设计三级项目</footer>
+
+  <nav class="lcm_tabbar">
+    <a class="lcm_tabbar_item" href="index.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-8 9 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>首页</span>
+    </a>
+    <a class="lcm_tabbar_item" href="list.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>分类</span>
+    </a>
+    <a class="lcm_tabbar_item lcm_active" href="orders.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>订单</span>
+    </a>
+    <a class="lcm_tabbar_item" href="profile.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-3.3 3.6-5 8-5s8 1.7 8 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>我的</span>
+    </a>
+  </nav>
+
+  <script src="js/common.js"></script>
+  <script>
+    /* ===== 我的订单：登录态校验 + 状态筛选 ===== */
+    const lcm_statusMap = {
+      "全部": "", "待付款": "pending", "已付款": "paid",
+      "配送中": "delivering", "已完成": "completed", "已取消": "cancelled"
+    };
+    let lcm_curStatus = "全部";
+    let lcm_allOrders = [];
+
+    function lcm_init() {
+      // 未登录跳转
+      if (!lcm_requireLogin()) return;
+      const user = lcm_getUser();
+      if (!user) { location.href = "login.html"; return; }
+
+      const cats = Object.keys(lcm_statusMap);
+      document.getElementById("lcm_order_cats").innerHTML = cats.map((c, i) =>
+        `<div class="lcm_order_cat ${i === 0 ? "lcm_on" : ""}" data-s="${c}">${c}</div>`).join("");
+      lcm_loadOrders(user.id);
+    }
+
+    async function lcm_loadOrders(userId) {
+      const box = document.getElementById("lcm_order_list");
+      box.innerHTML = `<div class="lcm_loading">加载中…</div>`;
+      const res = await lcm_request("/lcm_orders", { query: { select: "*", user_id: "eq." + userId, order: "created_at.desc" } });
+      lcm_allOrders = res.data || [];
+      lcm_renderOrders();
+    }
+
+    function lcm_renderOrders() {
+      const box = document.getElementById("lcm_order_list");
+      const status = lcm_statusMap[lcm_curStatus];
+      const list = status ? lcm_allOrders.filter(o => o.status === status) : lcm_allOrders;
+      if (!list.length) {
+        box.innerHTML = `<div class="lcm_empty"><div class="lcm_empty_icon">📦</div>暂无相关订单</div>`;
+        return;
+      }
+      box.innerHTML = list.map(o => `
+        <div class="lcm_order_card">
+          <div class="lcm_order_top">
+            <span>${o.order_no}</span>
+            <span class="lcm_order_status">${lcm_statusText(o.status)}</span>
+          </div>
+          <div class="lcm_order_items">${o.items_summary}</div>
+          <div class="lcm_order_bottom">
+            <span class="lcm_text_muted">${o.created_at ? o.created_at.slice(0, 10) : ""}</span>
+            <span class="lcm_order_total">合计 <span>¥${lcm_fmtPrice(o.total_amount)}</span></span>
+          </div>
+        </div>`).join("");
+    }
+
+    function lcm_statusText(s) {
+      const m = { pending: "待付款", paid: "已付款", delivering: "配送中", completed: "已完成", cancelled: "已取消" };
+      return m[s] || s;
+    }
+
+    document.getElementById("lcm_order_cats").addEventListener("click", e => {
+      const item = e.target.closest(".lcm_order_cat");
+      if (!item) return;
+      lcm_curStatus = item.dataset.s;
+      document.querySelectorAll(".lcm_order_cat").forEach(c => c.classList.toggle("lcm_on", c === item));
+      lcm_renderOrders();
+    });
+
+    lcm_init();
+  </script>
+</body>
+</html>

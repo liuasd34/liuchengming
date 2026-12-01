@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-01
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：登录页（表单校验/图形验证码/密码哈希比对/token保持）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>饿了么 · 登录</title>
+  <link rel="stylesheet" href="css/liuchengming.css" />
+  <style>
+    .lcm_auth_wrap { padding: 24px 20px; }
+    .lcm_auth_logo {
+      text-align: center; margin: 20px 0 28px;
+    }
+    .lcm_auth_logo .lcm_logo {
+      width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 12px;
+      background: linear-gradient(135deg, #0089ff, #00b3ff); color: #fff;
+      font-size: 34px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .lcm_auth_logo h1 { font-size: 22px; color: var(--lcm_text); }
+    .lcm_auth_card { background: #fff; border-radius: 16px; padding: 24px 20px; box-shadow: var(--lcm_shadow); }
+    .lcm_captcha_row { display: flex; gap: 10px; align-items: center; }
+    .lcm_captcha_row .lcm_input { flex: 1; }
+    .lcm_captcha_canvas { border: 1px solid var(--lcm_border); border-radius: 8px; cursor: pointer; flex-shrink: 0; }
+    .lcm_auth_switch { text-align: center; margin-top: 16px; font-size: 13px; color: var(--lcm_muted); }
+    .lcm_auth_switch a { color: var(--lcm_primary); }
+  </style>
+</head>
+<body>
+
+  <div class="lcm_auth_wrap">
+    <div class="lcm_auth_logo">
+      <div class="lcm_logo">饿</div>
+      <h1>登录饿了么</h1>
+    </div>
+
+    <div class="lcm_auth_card">
+      <div class="lcm_form_item">
+        <label>用户名</label>
+        <input class="lcm_input" id="lcm_username" type="text" placeholder="请输入用户名" />
+        <div class="lcm_form_tip" id="lcm_tip_username">用户名不能为空</div>
+      </div>
+
+      <div class="lcm_form_item">
+        <label>密码</label>
+        <input class="lcm_input" id="lcm_password" type="password" placeholder="请输入密码（至少 6 位）" />
+        <div class="lcm_form_tip" id="lcm_tip_password">密码长度至少 6 位</div>
+      </div>
+
+      <div class="lcm_form_item">
+        <label>图形验证码</label>
+        <div class="lcm_captcha_row">
+          <input class="lcm_input" id="lcm_captcha" type="text" placeholder="输入验证码" />
+          <canvas class="lcm_captcha_canvas" id="lcm_captcha_canvas" width="100" height="40"></canvas>
+        </div>
+        <div class="lcm_form_tip" id="lcm_tip_captcha">验证码错误</div>
+      </div>
+
+      <button class="lcm_btn lcm_btn_primary lcm_btn_block lcm_mt_16" onclick="lcm_doLogin()">登 录</button>
+
+      <div class="lcm_auth_switch">
+        还没有账号？<a href="register.html">立即注册</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="lcm_footer">饿了么 · 登录 · 高级网页设计三级项目</footer>
+
+  <script src="js/common.js"></script>
+  <script>
+    /* ===== 图形验证码（canvas 绘制） ===== */
+    let lcm_captchaCode = "";
+    const lcm_canvas = document.getElementById("lcm_captcha_canvas");
+    const lcm_ctx = lcm_canvas.getContext("2d");
+
+    function lcm_drawCaptcha() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      lcm_captchaCode = "";
+      for (let i = 0; i < 4; i++) lcm_captchaCode += chars[Math.floor(Math.random() * chars.length)];
+
+      lcm_ctx.clearRect(0, 0, lcm_canvas.width, lcm_canvas.height);
+      lcm_ctx.fillStyle = "#f4f6f9";
+      lcm_ctx.fillRect(0, 0, lcm_canvas.width, lcm_canvas.height);
+      // 干扰线
+      for (let i = 0; i < 4; i++) {
+        lcm_ctx.strokeStyle = "rgba(0,137,255,0.3)";
+        lcm_ctx.beginPath();
+        lcm_ctx.moveTo(Math.random() * 100, Math.random() * 40);
+        lcm_ctx.lineTo(Math.random() * 100, Math.random() * 40);
+        lcm_ctx.stroke();
+      }
+      // 字符
+      lcm_ctx.fillStyle = "#0089ff";
+      lcm_ctx.font = "bold 22px Arial";
+      lcm_ctx.textBaseline = "middle";
+      for (let i = 0; i < 4; i++) {
+        lcm_ctx.fillText(lcm_captchaCode[i], 12 + i * 22, 20 + Math.random() * 6);
+      }
+    }
+    lcm_canvas.addEventListener("click", lcm_drawCaptcha);
+    lcm_drawCaptcha();
+
+    /* ===== 表单校验 ===== */
+    function lcm_validate() {
+      let ok = true;
+      const username = document.getElementById("lcm_username").value.trim();
+      const password = document.getElementById("lcm_password").value;
+      const captcha = document.getElementById("lcm_captcha").value.trim();
+
+      const tu = document.getElementById("lcm_tip_username");
+      const tp = document.getElementById("lcm_tip_password");
+      const tc = document.getElementById("lcm_tip_captcha");
+      tu.classList.toggle("lcm_show", !username); if (!username) ok = false;
+      tp.classList.toggle("lcm_show", password.length < 6); if (password.length < 6) ok = false;
+      const capOk = captcha.toUpperCase() === lcm_captchaCode;
+      tc.classList.toggle("lcm_show", !capOk); if (!capOk) { ok = false; lcm_drawCaptcha(); }
+
+      return ok;
+    }
+
+    /* ===== 登录（查询用户 + SHA-256 加盐比对） ===== */
+    async function lcm_doLogin() {
+      if (!lcm_validate()) return;
+      const username = document.getElementById("lcm_username").value.trim();
+      const password = document.getElementById("lcm_password").value;
+
+      const res = await lcm_request("/lcm_users", {
+        query: { select: "id,username,password_hash,salt,phone,address", username: "eq." + username }
+      });
+      const user = res.data && res.data[0];
+      if (!user) { alert("用户不存在，请先注册"); return; }
+
+      const hash = await lcm_sha256(password + user.salt);
+      if (hash !== user.password_hash) { alert("密码错误"); return; }
+
+      // 登录成功：签发 token 并保存登录态
+      const token = crypto.randomUUID();
+      lcm_setLogin(token, { id: user.id, username: user.username, phone: user.phone, address: user.address });
+      alert("登录成功，欢迎 " + user.username);
+      location.href = "index.html";
+    }
+  </script>
+</body>
+</html>

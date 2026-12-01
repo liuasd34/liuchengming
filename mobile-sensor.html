@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭 24002120607
+  建立时间：2026-11-18
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：移动端摇一摇抽菜谱（devicemotion + 降级按钮）
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>摇一摇 · 今日菜谱</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: linear-gradient(180deg, #fff7ed 0%, #ffe4e6 100%);
+    color: #1f2937;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .lcm_page {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    padding: 28px 20px 32px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 头部 */
+  .lcm_head {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  .lcm_badge {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #be123c;
+    background: #ffe4e6;
+    border: 1px solid #fecdd3;
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 12px;
+  }
+
+  .lcm_title {
+    font-size: 25px;
+    letter-spacing: 1px;
+    color: #111827;
+  }
+
+  .lcm_sub {
+    margin-top: 8px;
+    font-size: 13.5px;
+    color: #9f6b5a;
+  }
+
+  /* 摇一摇区域 */
+  .lcm_stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .lcm_phone {
+    background: #ffffff;
+    border-radius: 26px;
+    padding: 30px 22px 24px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(190, 18, 60, 0.12);
+  }
+
+  .lcm_shake_icon {
+    display: inline-block;
+    font-size: 52px;
+    line-height: 1;
+    transition: transform 0.15s ease;
+  }
+
+  .lcm_shake_icon.lcm_shaking {
+    animation: lcm_shake 0.5s ease;
+  }
+
+  @keyframes lcm_shake {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-16deg); }
+    40% { transform: rotate(14deg); }
+    60% { transform: rotate(-10deg); }
+    80% { transform: rotate(8deg); }
+  }
+
+  .lcm_tip {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #be123c;
+    font-weight: bold;
+  }
+
+  /* 结果卡片 */
+  .lcm_result {
+    margin-top: 20px;
+    padding: 22px 18px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+    border: 1px dashed #fda4af;
+  }
+
+  .lcm_emoji {
+    display: block;
+    font-size: 54px;
+    line-height: 1;
+  }
+
+  .lcm_name {
+    margin-top: 10px;
+    font-size: 21px;
+    color: #9f1239;
+  }
+
+  .lcm_desc {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #9f6b5a;
+  }
+
+  /* 弹出动画 */
+  .lcm_pop {
+    animation: lcm_pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes lcm_pop {
+    0% { transform: scale(0.72) translateY(8px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  /* 不支持提示与降级按钮 */
+  .lcm_warn {
+    margin-top: 18px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #dc2626;
+    font-weight: bold;
+  }
+
+  .lcm_btn {
+    margin-top: 14px;
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 0;
+    font-size: 15px;
+    font-family: inherit;
+    font-weight: bold;
+    color: #ffffff;
+    background: linear-gradient(135deg, #f43f5e, #fb7185);
+    box-shadow: 0 10px 20px rgba(244, 63, 94, 0.28);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .lcm_btn:active {
+    transform: translateY(2px) scale(0.98);
+    box-shadow: 0 6px 12px rgba(244, 63, 94, 0.22);
+  }
+
+  /* 说明区 */
+  .lcm_note {
+    margin-top: 22px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid #fecdd3;
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: #7f4b45;
+  }
+
+  .lcm_note b {
+    color: #be123c;
+  }
+
+  /* 手机端展示效果视频 */
+  .lcm_demo {
+    margin-top: 22px;
+    text-align: center;
+  }
+
+  .lcm_demo_title {
+    font-size: 16px;
+    color: #9f1239;
+    margin-bottom: 12px;
+  }
+
+  .lcm_video {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    max-height: 70vh;
+    margin: 0 auto;
+    border-radius: 18px;
+    background: #000000;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+  }
+
+  .lcm_demo_tip {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #b98a80;
+  }
+
+  .lcm_author {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: #b98a80;
+  }
+</style>
+</head>
+<body>
+  <div class="lcm_page">
+    <header class="lcm_head">
+      <span class="lcm_badge">MOBILE · 摇一摇</span>
+      <h1 class="lcm_title">今日菜谱</h1>
+      <p class="lcm_sub">摇一摇手机，抽今日菜谱</p>
+    </header>
+
+    <main class="lcm_stage">
+      <div class="lcm_phone" id="lcm_phone">
+        <span class="lcm_shake_icon" id="lcm_shake_icon">📱</span>
+        <p class="lcm_tip" id="lcm_tip">摇一摇手机，抽今日菜谱</p>
+
+        <div class="lcm_result" id="lcm_result">
+          <span class="lcm_emoji" id="lcm_dish_emoji">🍲</span>
+          <h2 class="lcm_name" id="lcm_dish_name">等待抽取</h2>
+          <p class="lcm_desc" id="lcm_dish_desc">摇一摇，看看今天吃什么</p>
+        </div>
+
+        <p class="lcm_warn" id="lcm_warn" hidden>当前设备不支持，请用手机打开</p>
+        <button class="lcm_btn" id="lcm_btn" type="button" hidden>点我抽一次</button>
+      </div>
+    </main>
+
+    <section class="lcm_demo">
+      <h2 class="lcm_demo_title">手机端展示效果</h2>
+      <video class="lcm_video" id="lcm_video" src="video(53).mp4" controls autoplay muted loop playsinline preload="metadata"></video>
+      <p class="lcm_demo_tip">实机摇一摇效果录屏</p>
+    </section>
+
+    <section class="lcm_note">
+      <b>为什么必须做降级？</b>
+      devicemotion 依赖设备的重力感应硬件和浏览器授权：桌面浏览器没有传感器，部分安卓机型或关闭了「运动与方向」权限的手机不会触发该事件，accelerationIncludingGravity 也可能返回 null。如果只做摇动触发，这些用户就完全无法使用；提供一个「点我抽一次」的按钮，才能让核心的抽菜谱流程在任何设备上都能走通。
+    </section>
+
+    <p class="lcm_author">刘城铭 24002120607 · 高级网页设计</p>
+  </div>
+
+<script>
+  (function () {
+    // 菜谱数据
+    var lcm_dishes = [
+      { name: '兰州牛肉面', desc: '一清二白三红四绿五黄，汤清面劲。', emoji: '🍜' },
+      { name: '广式虾饺', desc: '澄面皮薄如纸，包进整只鲜虾。', emoji: '🥟' },
+      { name: '重庆火锅', desc: '牛油红汤翻滚，毛肚七上八下。', emoji: '🌶️' },
+      { name: '北京烤鸭', desc: '果木挂炉，片皮蘸糖，卷饼夹葱。', emoji: '🍗' },
+      { name: '扬州炒饭', desc: '粒粒分明，虾仁火腿青豆配色鲜亮。', emoji: '🍚' },
+      { name: '潮汕牛肉丸', desc: '手打千锤，弹牙到能“跳”起来。', emoji: '🍢' }
+    ];
+
+    var lcm_shakeIcon = document.getElementById('lcm_shake_icon');
+    var lcm_result = document.getElementById('lcm_result');
+    var lcm_dishEmoji = document.getElementById('lcm_dish_emoji');
+    var lcm_dishName = document.getElementById('lcm_dish_name');
+    var lcm_dishDesc = document.getElementById('lcm_dish_desc');
+    var lcm_warn = document.getElementById('lcm_warn');
+    var lcm_btn = document.getElementById('lcm_btn');
+
+    var lcm_lastIndex = -1;      // 上一次抽到的菜，避免连续重复
+    var lcm_cooldown = false;    // 1.5 秒冷却锁，防止一次摇动连续触发
+    var lcm_supported = false;   // 是否收到过有效的传感器数据
+    var lcm_supportTimer = null;
+
+    // 随机抽一道菜，并播放弹出动画
+    function lcm_pickDish() {
+      if (lcm_cooldown) {
+        return; // 冷却中，直接忽略
+      }
+      lcm_cooldown = true;
+
+      // 随机下标，避免与上一次相同
+      var lcm_index = Math.floor(Math.random() * lcm_dishes.length);
+      while (lcm_dishes.length > 1 && lcm_index === lcm_lastIndex) {
+        lcm_index = Math.floor(Math.random() * lcm_dishes.length);
+      }
+      lcm_lastIndex = lcm_index;
+
+      var lcm_dish = lcm_dishes[lcm_index];
+      lcm_dishEmoji.textContent = lcm_dish.emoji;
+      lcm_dishName.textContent = lcm_dish.name;
+      lcm_dishDesc.textContent = lcm_dish.desc;
+
+      // 重新触发 CSS 动画：先移除类、强制回流、再加类
+      lcm_result.classList.remove('lcm_pop');
+      void lcm_result.offsetWidth;
+      lcm_result.classList.add('lcm_pop');
+
+      // 摇动时手机图标抖一下
+      lcm_shakeIcon.classList.remove('lcm_shaking');
+      void lcm_shakeIcon.offsetWidth;
+      lcm_shakeIcon.classList.add('lcm_shaking');
+
+      window.setTimeout(function () {
+        lcm_cooldown = false;
+      }, 1500);
+    }
+
+    // 显示“不支持”提示并放出降级按钮
+    function lcm_showFallback() {
+      lcm_warn.hidden = false;
+      lcm_btn.hidden = false;
+    }
+
+    // 处理 devicemotion：取 accelerationIncludingGravity 计算合成加速度
+    function lcm_handleMotion(e) {
+      var lcm_acc = e.accelerationIncludingGravity;
+      // 没有数据（部分设备/浏览器返回 null）视为不支持
+      if (!lcm_acc || lcm_acc.x === null || lcm_acc.y === null || lcm_acc.z === null) {
+        return;
+      }
+
+      // 收到第一条有效数据，说明设备支持摇一摇
+      if (!lcm_supported) {
+        lcm_supported = true;
+        if (lcm_supportTimer) {
+          clearTimeout(lcm_supportTimer);
+          lcm_supportTimer = null;
+        }
+        lcm_warn.hidden = true;
+        lcm_btn.hidden = true;
+      }
+
+      // 三轴加速度合成值（静止时约等于重力加速度 9.8）
+      var lcm_gx = lcm_acc.x || 0;
+      var lcm_gy = lcm_acc.y || 0;
+      var lcm_gz = lcm_acc.z || 0;
+      var lcm_total = Math.sqrt(lcm_gx * lcm_gx + lcm_gy * lcm_gy + lcm_gz * lcm_gz);
+
+      // 超过阈值 → 判定为摇动
+      if (lcm_total > 18) {
+        lcm_pickDish();
+      }
+    }
+
+    if ('DeviceMotionEvent' in window) {
+      window.addEventListener('devicemotion', lcm_handleMotion, { passive: true });
+
+      // 1.5 秒内没收到任何有效数据，同样按不支持处理
+      lcm_supportTimer = window.setTimeout(function () {
+        if (!lcm_supported) {
+          lcm_showFallback();
+        }
+      }, 1500);
+    } else {
+      // 浏览器根本没有 devicemotion 事件，直接降级
+      lcm_showFallback();
+    }
+
+    // 降级方案：点击按钮抽一次
+    lcm_btn.addEventListener('click', function () {
+      lcm_pickDish();
+    });
+  })();
+</script>
+</body>
+</html>

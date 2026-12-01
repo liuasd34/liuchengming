@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高级网页设计</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #ecfeff 100%);
+            padding: 48px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        h1 {
+            color: #0f172a;
+            margin-bottom: 12px;
+            font-size: 32px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: #475569;
+            font-size: 16px;
+        }
+
+        .card-wrap {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .card-item {
+            background: #ffffff;
+            padding: 28px 24px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(56, 189, 248, 0.25);
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #38bdf8, #6366f1);
+            border-radius: 14px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        .card-item h3 {
+            color: #0f172a;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .card-item p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+            line-height: 1.6;
+            flex: 1;
+        }
+
+        .card-item a {
+            display: inline-block;
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #38bdf8, #6366f1);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            align-self: flex-start;
+        }
+
+        .card-item a:hover {
+            background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+        }
+
+        .tip-text {
+            margin-top: 48px;
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .resource-section {
+            margin-top: 48px;
+        }
+
+        .resource-section h2 {
+            color: #0f172a;
+            margin-bottom: 18px;
+            font-size: 22px;
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .resource-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 18px;
+            background: #ffffff;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 14px;
+            color: #334155;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .resource-item:hover {
+            color: #4f46e5;
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .resource-type {
+            color: #64748b;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>高级网页设计</h1>
+            <p class="subtitle">刘城铭的课堂实战作品集</p>
+        </div>
+
+        <div class="card-wrap">
+            <!-- 卡片1：Flex复习 -->
+            <div class="card-item">
+                <div class="card-icon">★</div>
+                <h3>Flex复习</h3>
+                <p>对Flex布局的复习和巩固。</p>
+                <a href="1.html">进入实践</a>
+            </div>
+
+            <!-- 卡片2：字体图标底部导航 -->
+            <div class="card-item">
+                <div class="card-icon">F</div>
+                <h3>字体图标</h3>
+                <p>实现APP底部导航。</p>
+                <a href="2.html">进入实践</a>
+            </div>
+
+            <!-- 卡片3：数据类型与运算符 -->
+            <div class="card-item">
+                <div class="card-icon">F</div>
+                <h3>数据类型与运算符</h3>
+                <p>学习JavaScript中的数据类型和运算符。</p>
+                <a href="date.html">进入实践</a>
+            </div>
+
+            <!-- 卡片4：对象创建 -->
+            <div class="card-item">
+                <div class="card-icon">F</div>
+                <h3>对象创建</h3>
+                <p>对象创建方法。</p>
+                <a href="obj.html">进入实践</a>
+            </div>
+
+            <!-- 卡片5：对象的应用 -->
+            <div class="card-item">
+                <div class="card-icon">F</div>
+                <h3>对象的应用</h3>
+                <p>对象在实际项目中的应用。</p>
+                <a href="js.html">进入实践</a>
+            </div>
+
+            <!-- 卡片6：js函数 -->
+            <div class="card-item">
+                <div class="card-icon">F</div>
+                <h3>js函数</h3>
+                <p>JavaScript函数的使用和定义。</p>
+                <a href="fun.html">进入实践</a>
+            </div>
+
+            <!-- 卡片7：字体图标库预览 -->
+            <div class="card-item">
+                <div class="card-icon">图</div>
+                <h3>字体图标库预览</h3>
+                <p>查看项目中使用的字体图标及其代码。</p>
+                <a href="font/demo_index.html">进入实践</a>
+            </div>
+
+            <!-- 卡片8：移动端手势切换 -->
+            <div class="card-item">
+                <div class="card-icon">手</div>
+                <h3>移动端手势切换</h3>
+                <p>touchstart / touchend 实现左右滑动切换美食卡片。</p>
+                <a href="mobile-gesture.html">进入实践</a>
+            </div>
+
+            <!-- 卡片9：移动端图片查看器 -->
+            <div class="card-item">
+                <div class="card-icon">图</div>
+                <h3>移动端图片查看器</h3>
+                <p>双指缩放、单指拖动与双击放大的图片查看器。</p>
+                <a href="mobile-zoom.html">进入实践</a>
+            </div>
+
+            <!-- 卡片10：摇一摇抽菜谱 -->
+            <div class="card-item">
+                <div class="card-icon">摇</div>
+                <h3>摇一摇抽菜谱</h3>
+                <p>devicemotion 合成加速度判定摇动，支持按钮降级。</p>
+                <a href="mobile-sensor.html">进入实践</a>
+            </div>
+
+            <!-- 卡片11：Swiper 轮播课堂任务 -->
+            <div class="card-item">
+                <div class="card-icon">S</div>
+                <h3>Swiper 轮播组件</h3>
+                <p>四个课堂任务（拖动 / 圆点箭头 / 自动播放 / 切换效果）与综合创作。</p>
+                <a href="swiper-task.html">进入实践</a>
+            </div>
+
+            <!-- 卡片12：三级项目 · 饿了么 -->
+            <div class="card-item">
+                <div class="card-icon">饿</div>
+                <h3>三级项目 · 饿了么</h3>
+                <p>移动端外卖平台（前后台 + Supabase + 数据驱动 + 登录鉴权）。</p>
+                <a href="eleme/index.html">进入项目</a>
+            </div>
+        </div>
+
+        <section class="resource-section">
+            <h2>项目资源</h2>
+            <div class="resource-grid">
+                <a class="resource-item" href="1.css"><span>1.css</span><span class="resource-type">样式表</span></a>
+                <a class="resource-item" href="2.css"><span>2.css</span><span class="resource-type">样式表</span></a>
+                <a class="resource-item" href="font/demo.css"><span>font/demo.css</span><span class="resource-type">样式表</span></a>
+                <a class="resource-item" href="font/iconfont.css"><span>font/iconfont.css</span><span class="resource-type">样式表</span></a>
+                <a class="resource-item" href="font/iconfont.js"><span>font/iconfont.js</span><span class="resource-type">脚本</span></a>
+                <a class="resource-item" href="font/iconfont.json"><span>font/iconfont.json</span><span class="resource-type">配置文件</span></a>
+                <a class="resource-item" href="font/iconfont.ttf"><span>font/iconfont.ttf</span><span class="resource-type">字体文件</span></a>
+                <a class="resource-item" href="font/iconfont.woff"><span>font/iconfont.woff</span><span class="resource-type">字体文件</span></a>
+                <a class="resource-item" href="font/iconfont.woff2"><span>font/iconfont.woff2</span><span class="resource-type">字体文件</span></a>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

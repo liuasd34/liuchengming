@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>饿了么 · 数据展示</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #0089ff;
+      --primary-dark: #0069d9;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #232a35;
+      --muted: #8a94a6;
+      --orange: #ff9a26;
+      --green: #16b07a;
+      --red: #ff5f5f;
+      --gray: #b0b8c4;
+    }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0089ff 0%, #00b3ff 100%);
+      color: #fff;
+      padding: 22px 16px 0;
+    }
+
+    .header-inner { max-width: 1080px; margin: 0 auto; }
+
+    header h1 { font-size: 22px; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+    header h1 .logo {
+      background: #fff; color: var(--primary); border-radius: 8px;
+      padding: 2px 8px; font-weight: 800; font-size: 18px;
+    }
+    header p.sub { font-size: 12px; opacity: .85; margin-top: 4px; }
+
+    nav { display: flex; gap: 28px; margin-top: 16px; }
+    nav button {
+      all: unset; cursor: pointer; padding: 10px 4px;
+      font-size: 15px; color: rgba(255,255,255,.75);
+      border-bottom: 3px solid transparent; transition: .2s;
+    }
+    nav button.active { color: #fff; font-weight: 600; border-bottom-color: #fff; }
+    nav button:hover { color: #fff; }
+
+    main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .toolbar h2 { font-size: 17px; }
+    .toolbar .hint { font-size: 12px; color: var(--muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      box-shadow: 0 2px 10px rgba(20, 40, 80, .06);
+      transition: .2s; position: relative;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(20, 40, 80, .12); }
+
+    .card h3 { font-size: 16px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card .muted { color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+
+    .badge { font-size: 11px; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+    .badge.open   { color: var(--green); background: rgba(22,176,122,.12); }
+    .badge.closed { color: var(--muted); background: rgba(138,148,166,.15); }
+    .badge.cat    { color: var(--primary); background: rgba(0,137,255,.10); }
+
+    .rating { color: var(--orange); font-weight: 700; }
+
+    .price { color: #ff4d2e; font-weight: 700; font-size: 17px; }
+    .price::before { content: "¥"; font-size: 12px; margin-right: 1px; }
+
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--bg); color: var(--muted); }
+    .tag.spicy { background: rgba(255,95,95,.12); color: var(--red); }
+    .tag.soldout { background: rgba(138,148,166,.15); color: var(--muted); text-decoration: line-through; }
+
+    .status { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+    .status.pending_pay  { color: var(--orange); background: rgba(255,154,38,.13); }
+    .status.delivering   { color: var(--primary); background: rgba(0,137,255,.12); }
+    .status.completed    { color: var(--green); background: rgba(22,176,122,.12); }
+    .status.cancelled    { color: var(--gray); background: rgba(176,184,196,.15); }
+
+    .order-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .order-no { font-family: Consolas, monospace; font-size: 13px; color: var(--muted); }
+    .amount { text-align: right; margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .amount b { color: #ff4d2e; font-size: 18px; }
+
+    .state { text-align: center; padding: 60px 0; color: var(--muted); font-size: 14px; }
+    .state.error { color: var(--red); }
+
+    .empty-tip { margin-top: 4px; }
+    .back-btn {
+      all: unset; cursor: pointer; font-size: 13px; color: var(--primary);
+      padding: 4px 12px; border: 1px solid var(--primary); border-radius: 999px;
+    }
+    .back-btn:hover { background: var(--primary); color: #fff; }
+
+    .load-more { all: unset; cursor: pointer; display: block; margin: 24px auto 0; padding: 8px 22px; border-radius: 999px; background: #fff; color: var(--primary); font-size: 13px; box-shadow: 0 2px 8px rgba(20,40,80,.08); }
+
+    footer { text-align: center; font-size: 12px; color: var(--muted); padding: 20px 0 30px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1><span class="logo">饿了么</span>外卖数据展示</h1>
+      <p class="sub">数据来源：Supabase REST API · 前端课程作业</p>
+      <nav>
+        <button class="active" data-tab="restaurants">商家</button>
+        <button data-tab="menu_items">菜品</button>
+        <button data-tab="orders">订单</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <h2 id="section-title">全部商家</h2>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="hint" id="count-hint"></span>
+        <button class="back-btn" id="back-btn" style="display:none;">返回全部商家</button>
+      </div>
+    </div>
+    <div id="content" class="grid"></div>
+    <div id="state" class="state" style="display:none;"></div>
+  </main>
+
+  <footer>高级网页作业 · Supabase + RLS 匿名只读演示</footer>
+
+  <script>
+    const SUPABASE_URL = "https://xpymkfagyutuuqhyclho.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_jzbRJ9-vDwrS0sxQvjhfWQ_YIiaZiyx";
+    const REST = SUPABASE_URL + "/rest/v1";
+
+    const HEADERS = {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY
+    };
+
+    const STATUS_MAP = {
+      pending_pay: "待支付",
+      delivering:  "配送中",
+      completed:   "已完成",
+      cancelled:   "已取消"
+    };
+
+    let currentTab = "restaurants";
+    let currentRestaurant = null; // {id, name} 用于菜品页筛选
+
+    const $content = document.getElementById("content");
+    const $state = document.getElementById("state");
+    const $title = document.getElementById("section-title");
+    const $hint = document.getElementById("count-hint");
+    const $back = document.getElementById("back-btn");
+
+    function fmtMoney(v) {
+      const n = Number(v);
+      return Number.isInteger(n) ? String(n) : n.toFixed(2);
+    }
+
+    function setState(msg, isError = false) {
+      $state.style.display = msg ? "block" : "none";
+      $state.textContent = msg;
+      $state.className = "state" + (isError ? " error" : "");
+      $content.style.display = msg ? "none" : "grid";
+    }
+
+    async function api(path) {
+      const res = await fetch(REST + path, { headers: HEADERS });
+      if (!res.ok) {
+        const body = await res.text().catch(() => "");
+        throw new Error("接口返回 " + res.status + "：" + body.slice(0, 120));
+      }
+      return res.json();
+    }
+
+    /* ---------- 商家 ---------- */
+    function restaurantCard(r) {
+      return `
+        <div class="card" style="cursor:pointer" onclick="showMenus(${r.id}, '${r.name.replace(/'/g, "\\'")}')">
+          <h3>${r.name} <span class="rating">★ ${r.rating}</span></h3>
+          <div class="tags">
+            <span class="tag" style="color:var(--primary);background:rgba(0,137,255,.1)">${r.category}</span>
+            <span class="tag">起送 ¥${fmtMoney(r.min_order)}</span>
+            <span class="tag">配送费 ¥${fmtMoney(r.delivery_fee)}</span>
+          </div>
+          <div class="muted" style="margin-top:8px">平均 ${r.delivery_minutes} 分钟送达</div>
+          <div style="margin-top:10px">
+            <span class="badge ${r.is_open ? "open" : "closed"}">${r.is_open ? "营业中" : "休息中"}</span>
+          </div>
+        </div>`;
+    }
+
+    async function loadRestaurants() {
+      $title.textContent = "全部商家";
+      $back.style.display = "none";
+      setState("加载中…");
+      try {
+        const list = await api("/restaurants?select=*&order=rating.desc");
+        $hint.textContent = "共 " + list.length + " 家";
+        setState("");
+        $content.innerHTML = list.map(restaurantCard).join("");
+      } catch (e) {
+        setState("加载失败：" + e.message, true);
+      }
+    }
+
+    /* ---------- 菜品 ---------- */
+    function menuCard(m) {
+      const restName = m.restaurants ? m.restaurants.name : "未知商家";
+      return `
+        <div class="card">
+          <h3>${m.name} <span class="price">${fmtMoney(m.price)}</span></h3>
+          <div class="muted">${restName}</div>
+          <div class="muted" style="margin-top:4px">${m.description || "暂无描述"}</div>
+          <div class="tags">
+            <span class="tag">月售 ${m.monthly_sales}</span>
+            ${m.is_spicy ? '<span class="tag spicy">辣</span>' : ""}
+            ${m.is_available ? "" : '<span class="tag soldout">已售罄</span>'}
+          </div>
+        </div>`;
+    }
+
+    async function showMenus(restaurantId, restaurantName) {
+      currentRestaurant = { id: restaurantId, name: restaurantName };
+      switchTab("menu_items");
+    }
+
+    async function loadMenus() {
+      if (currentRestaurant) {
+        $title.textContent = "「" + currentRestaurant.name + "」的菜品";
+        $back.style.display = "inline-block";
+        $back.textContent = "返回全部商家";
+      } else {
+        $title.textContent = "全部菜品";
+        $back.style.display = "none";
+      }
+      setState("加载中…");
+      try {
+        const filter = currentRestaurant ? "&restaurant_id=eq." + currentRestaurant.id : "";
+        const list = await api(
+          "/menu_items?select=*,restaurants(name)&order=monthly_sales.desc" + filter
+        );
+        $hint.textContent = "共 " + list.length + " 个菜品";
+        setState("");
+        $content.innerHTML = list.length
+          ? list.map(menuCard).join("")
+          : '<div class="state">该商家暂无菜品</div>';
+      } catch (e) {
+        setState("加载失败：" + e.message, true);
+      }
+    }
+
+    /* ---------- 订单 ---------- */
+    function orderCard(o) {
+      return `
+        <div class="card">
+          <div class="order-head">
+            <span class="order-no">${o.order_no}</span>
+            <span class="status ${o.status}">${STATUS_MAP[o.status] || o.status}</span>
+          </div>
+          <div class="muted">下单用户：${o.user_name}</div>
+          <div class="muted">购买内容：${o.items_summary || "无"}</div>
+          <div class="muted">地址：${o.address || "无"}</div>
+          <div class="amount">
+            实付 <b>¥${fmtMoney(o.total_amount)}</b>
+            <div style="font-size:11px;margin-top:2px">${new Date(o.created_at).toLocaleString("zh-CN")}</div>
+          </div>
+        </div>`;
+    }
+
+    async function loadOrders() {
+      $title.textContent = "全部订单";
+      $back.style.display = "none";
+      setState("加载中…");
+      try {
+        const list = await api("/orders?select=*&order=created_at.desc");
+        $hint.textContent = "共 " + list.length + " 单";
+        setState("");
+        $content.innerHTML = list.map(orderCard).join("");
+      } catch (e) {
+        setState("加载失败：" + e.message, true);
+      }
+    }
+
+    /* ---------- Tab 切换 ---------- */
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll("nav button").forEach(b =>
+        b.classList.toggle("active", b.dataset.tab === tab)
+      );
+      if (tab === "restaurants") { currentRestaurant = null; loadRestaurants(); }
+      else if (tab === "menu_items") loadMenus();
+      else loadOrders();
+    }
+
+    document.querySelectorAll("nav button").forEach(btn =>
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab))
+    );
+    $back.addEventListener("click", () => {
+      currentRestaurant = null;
+      switchTab("menu_items");
+    });
+
+    switchTab("restaurants");
+  </script>
+</body>
+</html>

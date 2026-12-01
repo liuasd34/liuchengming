@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭 24002120607
+  建立时间：2026-11-18
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：移动端手势切换美食卡片练习
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>城市美食图鉴 · 手势滑动卡片</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+    color: #1f2937;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .lcm_page {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    padding: 28px 20px 30px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 头部 */
+  .lcm_head {
+    margin-bottom: 20px;
+  }
+
+  .lcm_badge {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #b45309;
+    background: #ffedd5;
+    border: 1px solid #fed7aa;
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 12px;
+  }
+
+  .lcm_title {
+    font-size: 26px;
+    letter-spacing: 1px;
+    color: #111827;
+  }
+
+  .lcm_sub {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #9a6b4f;
+  }
+
+  /* 卡片舞台 */
+  .lcm_stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .lcm_card {
+    background: #ffffff;
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(146, 64, 14, 0.16);
+    /* 关键：只接管横向手势，纵向仍交给浏览器滚动页面 */
+    touch-action: pan-y;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    will-change: transform, opacity;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .lcm_visual {
+    height: 230px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease;
+  }
+
+  .lcm_emoji {
+    font-size: 88px;
+    line-height: 1;
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.18));
+  }
+
+  .lcm_num {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.18);
+    padding: 3px 12px;
+    border-radius: 999px;
+  }
+
+  .lcm_info {
+    padding: 22px 24px 26px;
+  }
+
+  .lcm_name {
+    font-size: 22px;
+    color: #111827;
+    margin-bottom: 8px;
+  }
+
+  .lcm_desc {
+    font-size: 14px;
+    line-height: 1.9;
+    color: #6b7280;
+  }
+
+  .lcm_meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .lcm_tag {
+    font-size: 12px;
+    color: #b45309;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    padding: 4px 10px;
+  }
+
+  /* 提示文字 */
+  .lcm_tip {
+    margin-top: 18px;
+    min-height: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: #a16207;
+    transition: color 0.2s ease;
+  }
+
+  .lcm_tip.lcm_warn {
+    color: #dc2626;
+    font-weight: bold;
+  }
+
+  /* 底部计数 */
+  .lcm_footer {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px dashed #fdba74;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #a16207;
+  }
+
+  .lcm_counter {
+    font-size: 14px;
+    font-weight: bold;
+    color: #c2410c;
+  }
+</style>
+</head>
+<body>
+  <div class="lcm_page">
+    <header class="lcm_head">
+      <span class="lcm_badge">MOBILE · 手势切换</span>
+      <h1 class="lcm_title">城市美食图鉴</h1>
+      <p class="lcm_sub">左右滑动卡片，切换一道菜</p>
+    </header>
+
+    <main class="lcm_stage">
+      <div class="lcm_card" id="lcm_card">
+        <div class="lcm_visual" id="lcm_visual">
+          <span class="lcm_emoji" id="lcm_emoji">🍜</span>
+          <span class="lcm_num" id="lcm_num">01</span>
+        </div>
+        <div class="lcm_info">
+          <h2 class="lcm_name" id="lcm_name">兰州牛肉面</h2>
+          <p class="lcm_desc" id="lcm_desc">一清二白三红四绿五黄，汤清面劲，是西北清晨最踏实的一碗。</p>
+          <div class="lcm_meta" id="lcm_meta"></div>
+        </div>
+      </div>
+      <p class="lcm_tip" id="lcm_tip">用手指左右滑动卡片</p>
+    </main>
+
+    <footer class="lcm_footer">
+      <span>左滑下一张 · 右滑上一张</span>
+      <span class="lcm_counter" id="lcm_counter">第 1/4 张</span>
+    </footer>
+  </div>
+
+<script>
+  (function () {
+    // 四道菜的数据
+    var lcm_dishes = [
+      {
+        name: '兰州牛肉面',
+        desc: '一清二白三红四绿五黄，汤清面劲，是西北清晨最踏实的一碗。',
+        emoji: '🍜',
+        bg: 'linear-gradient(135deg, #f6d365, #fda085)',
+        tags: ['甘肃', '汤面', '一清二白']
+      },
+      {
+        name: '广式虾饺',
+        desc: '澄面皮薄如纸，包进整只鲜虾，蒸笼一开便是粤式早茶的香气。',
+        emoji: '🥟',
+        bg: 'linear-gradient(135deg, #43e97b, #38f9d7)',
+        tags: ['广东', '早茶', '蒸点']
+      },
+      {
+        name: '重庆火锅',
+        desc: '牛油红汤翻滚，毛肚七上八下，麻辣鲜香里藏着山城的江湖气。',
+        emoji: '🌶️',
+        bg: 'linear-gradient(135deg, #ff5f6d, #ffc371)',
+        tags: ['重庆', '麻辣', '九宫格']
+      },
+      {
+        name: '北京烤鸭',
+        desc: '果木挂炉烤出枣红外皮，片皮蘸糖，卷饼夹葱，一口酥脆一口油香。',
+        emoji: '🍗',
+        bg: 'linear-gradient(135deg, #f7971e, #ffd200)',
+        tags: ['北京', '挂炉', '片皮鸭']
+      }
+    ];
+
+    var lcm_card = document.getElementById('lcm_card');
+    var lcm_visual = document.getElementById('lcm_visual');
+    var lcm_emoji = document.getElementById('lcm_emoji');
+    var lcm_num = document.getElementById('lcm_num');
+    var lcm_name = document.getElementById('lcm_name');
+    var lcm_desc = document.getElementById('lcm_desc');
+    var lcm_meta = document.getElementById('lcm_meta');
+    var lcm_tip = document.getElementById('lcm_tip');
+    var lcm_counter = document.getElementById('lcm_counter');
+
+    var lcm_index = 0;          // 当前卡片索引
+    var lcm_startX = 0;         // 手指按下时的横坐标
+    var lcm_locked = false;     // 冷却锁，防止快速连滑一次跳两张
+    var lcm_tipTimer = null;
+
+    // 渲染第 lcm_index 张卡片
+    function lcm_render() {
+      var lcm_dish = lcm_dishes[lcm_index];
+      lcm_visual.style.background = lcm_dish.bg;
+      lcm_emoji.textContent = lcm_dish.emoji;
+      lcm_num.textContent = lcm_index + 1 < 10 ? '0' + (lcm_index + 1) : '' + (lcm_index + 1);
+      lcm_name.textContent = lcm_dish.name;
+      lcm_desc.textContent = lcm_dish.desc;
+      lcm_counter.textContent = '第 ' + (lcm_index + 1) + '/' + lcm_dishes.length + ' 张';
+
+      lcm_meta.innerHTML = '';
+      lcm_dish.tags.forEach(function (lcm_tag) {
+        var lcm_span = document.createElement('span');
+        lcm_span.className = 'lcm_tag';
+        lcm_span.textContent = lcm_tag;
+        lcm_meta.appendChild(lcm_span);
+      });
+    }
+
+    // 显示提示文字（warn 为 true 时红色加粗）
+    function lcm_showTip(lcm_text, lcm_warn) {
+      lcm_tip.textContent = lcm_text;
+      lcm_tip.classList.toggle('lcm_warn', !!lcm_warn);
+      if (lcm_tipTimer) {
+        clearTimeout(lcm_tipTimer);
+        lcm_tipTimer = null;
+      }
+      if (lcm_warn) {
+        lcm_tipTimer = window.setTimeout(function () {
+          lcm_tip.textContent = '用手指左右滑动卡片';
+          lcm_tip.classList.remove('lcm_warn');
+          lcm_tipTimer = null;
+        }, 1200);
+      }
+    }
+
+    // 切换卡片：lcm_step 为 1 表示下一张，-1 表示上一张
+    function lcm_switch(lcm_step) {
+      var lcm_next = lcm_index + lcm_step;
+
+      if (lcm_next < 0) {
+        lcm_showTip('已经是第一张', true);
+        return;
+      }
+      if (lcm_next >= lcm_dishes.length) {
+        lcm_showTip('已经是最后一张', true);
+        return;
+      }
+      if (lcm_locked) {
+        return;
+      }
+      lcm_locked = true;
+
+      // 第一阶段：当前卡片向滑动方向滑出
+      lcm_card.style.transform = 'translateX(' + (lcm_step > 0 ? -40 : 40) + 'px)';
+      lcm_card.style.opacity = '0';
+
+      window.setTimeout(function () {
+        // 第二阶段：换内容，从反方向滑入
+        lcm_index = lcm_next;
+        lcm_render();
+        lcm_showTip('用手指左右滑动卡片', false);
+
+        lcm_card.style.transition = 'none';
+        lcm_card.style.transform = 'translateX(' + (lcm_step > 0 ? 40 : -40) + 'px)';
+        lcm_card.getBoundingClientRect(); // 强制回流，让下一次过渡生效
+        lcm_card.style.transition = '';
+        lcm_card.style.transform = 'translateX(0)';
+        lcm_card.style.opacity = '1';
+
+        // 300ms 冷却，防止快速连滑一次跳两张
+        window.setTimeout(function () {
+          lcm_locked = false;
+        }, 300);
+      }, 300);
+    }
+
+    // 记录手指起点
+    lcm_card.addEventListener('touchstart', function (e) {
+      lcm_startX = e.changedTouches[0].clientX;
+    }, { passive: true });
+
+    // 计算横向位移，超过 40px 阈值才切换
+    lcm_card.addEventListener('touchend', function (e) {
+      var lcm_dx = e.changedTouches[0].clientX - lcm_startX;
+      if (Math.abs(lcm_dx) < 40) {
+        return;
+      }
+      if (lcm_dx < 0) {
+        lcm_switch(1);   // 左滑 → 下一张
+      } else {
+        lcm_switch(-1);  // 右滑 → 上一张
+      }
+    }, { passive: true });
+
+    lcm_render();
+  })();
+</script>
+</body>
+</html>

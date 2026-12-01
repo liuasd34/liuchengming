@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭 24002120607
+  建立时间：2026-11-18
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：移动端图片查看器（双指缩放 / 单指拖动 / 双击放大）
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>移动端图片查看器 · 双指缩放</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .lcm_page {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    padding: 24px 18px 26px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 头部 */
+  .lcm_head {
+    margin-bottom: 16px;
+  }
+
+  .lcm_badge {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #0369a1;
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 10px;
+  }
+
+  .lcm_title {
+    font-size: 24px;
+    letter-spacing: 1px;
+  }
+
+  /* 图片容器：裁剪溢出、禁用浏览器手势与选中 */
+  .lcm_viewer {
+    position: relative;
+    flex: 1;
+    min-height: 420px;
+    max-height: 70vh;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #0b1220;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.18);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* 被操作的图片：transform-origin 设在左上角，便于按坐标计算缩放基准 */
+  .lcm_img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform-origin: 0 0;
+    transform: translate(0, 0) scale(1);
+    transition: transform 0.25s ease;
+    will-change: transform;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  /* 底部状态栏 */
+  .lcm_bar {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    color: #64748b;
+    line-height: 1.7;
+  }
+
+  .lcm_scale {
+    flex: none;
+    font-weight: bold;
+    color: #0369a1;
+    background: #e0f2fe;
+    border-radius: 8px;
+    padding: 4px 10px;
+  }
+
+  /* 打开页面时的浮层提示 */
+  .lcm_toast {
+    position: fixed;
+    left: 50%;
+    top: 22px;
+    transform: translateX(-50%);
+    z-index: 10;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    color: #ffffff;
+    font-size: 13px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.4s ease;
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.28);
+  }
+
+  .lcm_toast.lcm_toast_hide {
+    opacity: 0;
+  }
+
+  /* 手机端展示效果视频 */
+  .lcm_demo {
+    margin-top: 22px;
+    text-align: center;
+  }
+
+  .lcm_demo_title {
+    font-size: 16px;
+    color: #0369a1;
+    margin-bottom: 12px;
+  }
+
+  .lcm_video {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    max-height: 70vh;
+    margin: 0 auto;
+    border-radius: 18px;
+    background: #000000;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+  }
+
+  .lcm_demo_tip {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+  <!-- 打开页面立即显示的提示 -->
+  <div class="lcm_toast" id="lcm_toast">双指缩放请用手机打开</div>
+
+  <div class="lcm_page">
+    <header class="lcm_head">
+      <span class="lcm_badge">MOBILE · 图片查看器</span>
+      <h1 class="lcm_title">天宫空间站 · 细节查看</h1>
+    </header>
+
+    <div class="lcm_viewer" id="lcm_viewer">
+      <img class="lcm_img" id="lcm_img" src="swiper-imgs/tiangong_1.jpg" alt="天宫空间站">
+    </div>
+
+    <div class="lcm_bar">
+      <span>双指缩放 · 单指拖动 · 双击 1x ⇄ 2x</span>
+      <span class="lcm_scale" id="lcm_scale_text">1.0x</span>
+    </div>
+
+    <section class="lcm_demo">
+      <h2 class="lcm_demo_title">手机端展示效果</h2>
+      <video class="lcm_video" id="lcm_video" src="video(52).mp4" controls autoplay muted loop playsinline preload="metadata"></video>
+      <p class="lcm_demo_tip">实机双指缩放效果录屏</p>
+    </section>
+  </div>
+
+<script>
+  (function () {
+    var lcm_viewer = document.getElementById('lcm_viewer');
+    var lcm_img = document.getElementById('lcm_img');
+    var lcm_scaleText = document.getElementById('lcm_scale_text');
+    var lcm_toast = document.getElementById('lcm_toast');
+
+    // 当前变换状态：缩放倍数 + 平移量（px）
+    var lcm_scale = 1;
+    var lcm_tx = 0;
+    var lcm_ty = 0;
+
+    // 手势状态：'' 空闲 / 'drag' 单指拖动 / 'pinch' 双指缩放
+    var lcm_mode = '';
+
+    // 单指拖动起点与起始位移
+    var lcm_startX = 0;
+    var lcm_startY = 0;
+    var lcm_startTx = 0;
+    var lcm_startTy = 0;
+
+    // 双指缩放：初始距离与初始倍数
+    var lcm_startScale = 1;
+    var lcm_pinchStartDist = 0;
+
+    // 双击判定用：按下位置、上一次抬手时间
+    var lcm_tapStartX = 0;
+    var lcm_tapStartY = 0;
+    var lcm_lastTapTime = 0;
+
+    var LCM_MIN_SCALE = 1;   // 最小 1 倍
+    var LCM_MAX_SCALE = 4;   // 最大 4 倍
+
+    // 把当前的平移、缩放写到图片上
+    function lcm_apply() {
+      lcm_img.style.transform = 'translate(' + lcm_tx + 'px, ' + lcm_ty + 'px) scale(' + lcm_scale + ')';
+      lcm_scaleText.textContent = lcm_scale.toFixed(1) + 'x';
+    }
+
+    // 边界限制：放大后图片不能拖出容器，出现留白
+    function lcm_limit() {
+      var lcm_w = lcm_viewer.clientWidth;
+      var lcm_h = lcm_viewer.clientHeight;
+      // scale 为 1 时区间是 [0, 0]；放大后允许负向平移
+      var lcm_minTx = lcm_w - lcm_w * lcm_scale;
+      var lcm_minTy = lcm_h - lcm_h * lcm_scale;
+      lcm_tx = Math.min(0, Math.max(lcm_minTx, lcm_tx));
+      lcm_ty = Math.min(0, Math.max(lcm_minTy, lcm_ty));
+      lcm_apply();
+    }
+
+    // 两指之间的距离
+    function lcm_distance(lcm_t1, lcm_t2) {
+      var lcm_dx = lcm_t2.clientX - lcm_t1.clientX;
+      var lcm_dy = lcm_t2.clientY - lcm_t1.clientY;
+      return Math.sqrt(lcm_dx * lcm_dx + lcm_dy * lcm_dy);
+    }
+
+    // 两指中点（用于以中点作为缩放基准）
+    function lcm_midPoint(lcm_t1, lcm_t2) {
+      return {
+        x: (lcm_t1.clientX + lcm_t2.clientX) / 2,
+        y: (lcm_t1.clientY + lcm_t2.clientY) / 2
+      };
+    }
+
+    // 双击：1x 与 2x 之间切换
+    function lcm_doubleTap(lcm_clientX, lcm_clientY) {
+      lcm_img.style.transition = 'transform 0.25s ease';
+
+      var lcm_rect = lcm_viewer.getBoundingClientRect();
+      var lcm_px = lcm_clientX - lcm_rect.left;
+      var lcm_py = lcm_clientY - lcm_rect.top;
+
+      if (lcm_scale > 1.05) {
+        // 已放大 → 回到 1 倍，复位平移
+        lcm_scale = 1;
+        lcm_tx = 0;
+        lcm_ty = 0;
+      } else {
+        // 1 倍 → 2 倍，并让双击点保持在手指下方
+        var lcm_target = 2;
+        var lcm_ratio = lcm_target / lcm_scale;
+        lcm_tx = lcm_px - (lcm_px - lcm_tx) * lcm_ratio;
+        lcm_ty = lcm_py - (lcm_py - lcm_ty) * lcm_ratio;
+        lcm_scale = lcm_target;
+      }
+      lcm_limit();
+    }
+
+    // ── 触摸开始：记录单指 / 双指状态与初始数据 ──
+    lcm_viewer.addEventListener('touchstart', function (e) {
+      // 手势过程中关闭过渡，保证跟手
+      lcm_img.style.transition = 'none';
+
+      if (e.touches.length === 1) {
+        // 单指：记录拖动起点
+        lcm_mode = 'drag';
+        lcm_startX = e.touches[0].clientX;
+        lcm_startY = e.touches[0].clientY;
+        lcm_startTx = lcm_tx;
+        lcm_startTy = lcm_ty;
+        // 记录按下位置，用于双击判定
+        lcm_tapStartX = lcm_startX;
+        lcm_tapStartY = lcm_startY;
+      } else if (e.touches.length === 2) {
+        // 双指：记录初始距离与初始倍数
+        lcm_mode = 'pinch';
+        lcm_pinchStartDist = lcm_distance(e.touches[0], e.touches[1]);
+        lcm_startScale = lcm_scale;
+        lcm_startTx = lcm_tx;
+        lcm_startTy = lcm_ty;
+      }
+    }, { passive: true });
+
+    // ── 触摸移动：双指缩放 / 单指拖动 ──
+    lcm_viewer.addEventListener('touchmove', function (e) {
+      if (lcm_mode === 'pinch' && e.touches.length === 2 && lcm_pinchStartDist > 0) {
+        // 按两指距离比例计算新倍数，并限制在 1～4 倍
+        var lcm_dist = lcm_distance(e.touches[0], e.touches[1]);
+        var lcm_newScale = lcm_startScale * (lcm_dist / lcm_pinchStartDist);
+        lcm_newScale = Math.min(LCM_MAX_SCALE, Math.max(LCM_MIN_SCALE, lcm_newScale));
+
+        // 以两指中点为基准缩放：缩放前后中点下的图片坐标保持不变
+        var lcm_rect = lcm_viewer.getBoundingClientRect();
+        var lcm_mid = lcm_midPoint(e.touches[0], e.touches[1]);
+        var lcm_px = lcm_mid.x - lcm_rect.left;
+        var lcm_py = lcm_mid.y - lcm_rect.top;
+        var lcm_ratio = lcm_newScale / lcm_startScale;
+        lcm_tx = lcm_px - (lcm_px - lcm_startTx) * lcm_ratio;
+        lcm_ty = lcm_py - (lcm_py - lcm_startTy) * lcm_ratio;
+        lcm_scale = lcm_newScale;
+
+        lcm_apply();
+        e.preventDefault();
+      } else if (lcm_mode === 'drag' && e.touches.length === 1 && lcm_scale > 1) {
+        // 单指拖动只在放大状态下生效
+        lcm_tx = lcm_startTx + (e.touches[0].clientX - lcm_startX);
+        lcm_ty = lcm_startTy + (e.touches[0].clientY - lcm_startY);
+        lcm_apply();
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // ── 触摸结束：恢复过渡、判断双击、松手后回到边界内 ──
+    lcm_viewer.addEventListener('touchend', function (e) {
+      // 双指松掉一根：切换到单指拖动，重新记录起点
+      if (e.touches.length === 1) {
+        lcm_mode = 'drag';
+        lcm_startX = e.touches[0].clientX;
+        lcm_startY = e.touches[0].clientY;
+        lcm_startTx = lcm_tx;
+        lcm_startTy = lcm_ty;
+        return;
+      }
+
+      if (e.touches.length > 0) {
+        return;
+      }
+
+      // 所有手指离开：恢复 0.25s 过渡，并把图片限制在容器边界内
+      lcm_img.style.transition = 'transform 0.25s ease';
+      lcm_mode = '';
+
+      // 位移很小才算一次“点击”，用于双击判定
+      var lcm_endX = e.changedTouches[0].clientX;
+      var lcm_endY = e.changedTouches[0].clientY;
+      var lcm_moved = Math.abs(lcm_endX - lcm_tapStartX) + Math.abs(lcm_endY - lcm_tapStartY);
+
+      if (lcm_moved < 10) {
+        var lcm_now = Date.now();
+        if (lcm_now - lcm_lastTapTime < 300) {
+          // 300ms 内第二次抬手 → 双击
+          lcm_doubleTap(lcm_endX, lcm_endY);
+          lcm_lastTapTime = 0;
+        } else {
+          lcm_lastTapTime = lcm_now;
+        }
+      } else {
+        lcm_lastTapTime = 0;
+      }
+
+      lcm_limit();
+    }, { passive: true });
+
+    // 打开页面时的提示，2.6 秒后淡出
+    window.setTimeout(function () {
+      lcm_toast.classList.add('lcm_toast_hide');
+    }, 2600);
+
+    lcm_apply();
+  })();
+</script>
+</body>
+</html>

@@ -160,7 +160,7 @@
       if (lcm_ai_cache) return lcm_ai_cache;
       const [rRes, mRes] = await Promise.all([
         lcm_request("/lcm_restaurants", { query: { select: "id,name,category,rating" } }),
-        lcm_request("/lcm_menu_items", { query: { select: "id,restaurant_id,name,price,monthly_sales,category,is_spicy" } })
+        lcm_request("/lcm_menu_items", { query: { select: "*" } })
       ]);
       lcm_ai_cache = { restaurants: rRes.data || [], menus: mRes.data || [] };
       return lcm_ai_cache;
@@ -186,22 +186,44 @@
     function lcm_ai_local(input) {
       const { restaurants, menus } = lcm_ai_cache;
       const rMap = {};
-      restaurants.forEach(r => { rMap[r.id] = r.name; });
+      restaurants.forEach(r => { rMap[r.id] = r; });
 
-      let list = menus.map(m => ({ ...m, restaurant_name: rMap[m.restaurant_id] || ("商家" + m.restaurant_id) }));
+      // 菜品表没有分类字段，用所属商家的分类作为兜底
+      let list = menus
+        .filter(m => m.is_available !== false)
+        .map(m => {
+          const r = rMap[m.restaurant_id] || {};
+          return {
+            ...m,
+            restaurant_name: r.name || ("商家" + m.restaurant_id),
+            restaurant_category: r.category || ""
+          };
+        });
 
+      // 预算筛选
       const bm = input.match(/(\d+)\s*元/);
       if (bm) list = list.filter(m => m.price <= Number(bm[1]));
 
+      // 辣味筛选
       if (/辣/.test(input)) list = list.filter(m => m.is_spicy);
 
-      const kw = ["奶茶", "咖啡", "汉堡", "火锅", "烧烤", "面", "饭", "粥", "小吃", "甜品", "饮品", "主食"];
-      const hit = kw.find(k => input.includes(k));
+      // 关键词 → 商家分类映射
+      const kwMap = {
+        "奶茶": "奶茶甜点", "饮品": "奶茶甜点", "咖啡": "奶茶甜点", "甜品": "奶茶甜点",
+        "汉堡": "汉堡披萨", "披萨": "汉堡披萨",
+        "火锅": "火锅", "烧烤": "烧烤",
+        "日料": "日料寿司", "寿司": "日料寿司",
+        "面": "快餐简餐", "饭": "快餐简餐", "粥": "快餐简餐",
+        "小吃": "快餐简餐", "主食": "快餐简餐"
+      };
+      const hit = Object.keys(kwMap).find(k => input.includes(k));
       if (hit) {
-        list = list.filter(m =>
-          (m.category || "").includes(hit) ||
-          (m.restaurant_name || "").includes(hit) ||
-          (m.name || "").includes(hit));
+        const cat = kwMap[hit];
+        const filtered = list.filter(m =>
+          (m.restaurant_category || "").includes(cat) ||
+          (m.name || "").includes(hit) ||
+          (m.restaurant_name || "").includes(hit));
+        if (filtered.length) list = filtered;
       }
 
       list.sort((a, b) => (b.monthly_sales || 0) - (a.monthly_sales || 0));

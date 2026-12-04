@@ -329,6 +329,17 @@ VS Code 右键 eleme/admin/login.html → Open with Live Server → 用 admin / 
 
 ---
 
+## 2026-12-04 14:38:51
+
+- 模型：DeepSeek-V4.1-Flash
+- 提示词：
+
+```text
+将项目端口号改为8607
+```
+
+---
+
 ## 三、后续记录规则
 
 1. 本项目（饿了么）此后所有提示词，一律追加到本文件末尾，格式为：

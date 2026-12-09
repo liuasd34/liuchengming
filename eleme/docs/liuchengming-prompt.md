@@ -340,6 +340,18 @@ VS Code 右键 eleme/admin/login.html → Open with Live Server → 用 admin / 
 
 ---
 
+## 2026-12-09 14:31:44
+
+- 模型：DeepSeek-V4.1-Flash
+- 提示词：
+
+```text
+提交到GitHub
+（配置 origin 远程仓库并推送 main 分支，解决 Steam++ 劫持导致的 SSL 证书问题）
+```
+
+---
+
 ## 三、后续记录规则
 
 1. 本项目（饿了么）此后所有提示词，一律追加到本文件末尾，格式为：

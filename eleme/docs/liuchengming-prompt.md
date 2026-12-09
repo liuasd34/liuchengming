@@ -352,6 +352,18 @@ VS Code 右键 eleme/admin/login.html → Open with Live Server → 用 admin / 
 
 ---
 
+## 2026-12-09 14:36:00
+
+- 模型：DeepSeek-V4.1-Flash
+- 提示词：
+
+```text
+提交本项目，返回在线网址
+（部署静态站点到 Trae，生成公网访问地址并写回 README）
+```
+
+---
+
 ## 三、后续记录规则
 
 1. 本项目（饿了么）此后所有提示词，一律追加到本文件末尾，格式为：

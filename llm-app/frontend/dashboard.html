@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-11
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：数据看板页（情感分布、维度排行、近七日趋势）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据看板 · LLM应用设计</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="lcm_nav">
+    <div class="lcm_nav_inner">
+      <div class="lcm_logo">LLM<span>评论分析</span></div>
+      <nav class="lcm_nav_links">
+        <a href="index.html">首页</a>
+        <a href="analyze.html">评论分析</a>
+        <a href="history.html">分析记录</a>
+        <a href="dashboard.html" class="lcm_active">数据看板</a>
+        <a href="chat.html">智能对话</a>
+      </nav>
+      <span class="lcm_mode_badge">加载中</span>
+    </div>
+  </header>
+
+  <main class="lcm_main">
+    <h2 class="lcm_page_title">数据看板</h2>
+    <p class="lcm_page_desc">统计结果由 /api/stats/overview 实时聚合，图表用纯 CSS 绘制，不依赖任何图表库。</p>
+
+    <div class="lcm_toolbar" style="margin-bottom:16px;">
+      <button id="lcm_refresh" class="lcm_btn lcm_btn_primary">刷新数据</button>
+      <span class="lcm_conf">最后更新：<span id="lcm_updated">-</span></span>
+    </div>
+
+    <section class="lcm_stat_grid">
+      <div class="lcm_stat">
+        <div class="lcm_stat_value" id="lcm_total">0</div>
+        <div class="lcm_stat_label">分析总条数</div>
+      </div>
+      <div class="lcm_stat">
+        <div class="lcm_stat_value" id="lcm_avg">0.00</div>
+        <div class="lcm_stat_label">平均置信度</div>
+      </div>
+      <div class="lcm_stat">
+        <div class="lcm_stat_value" id="lcm_review_count">0</div>
+        <div class="lcm_stat_label">待人工复核</div>
+      </div>
+      <div class="lcm_stat">
+        <div class="lcm_stat_value" id="lcm_negative_count">0</div>
+        <div class="lcm_stat_label">负向评论</div>
+      </div>
+    </section>
+
+    <div class="lcm_chart_row">
+      <section class="lcm_card">
+        <h3 style="font-size:15px;margin-bottom:14px;">情感分布</h3>
+        <div id="lcm_sentiment_bars"><div class="lcm_loading">加载中……</div></div>
+      </section>
+
+      <section class="lcm_card">
+        <h3 style="font-size:15px;margin-bottom:14px;">评价维度排行</h3>
+        <div id="lcm_aspect_bars"><div class="lcm_loading">加载中……</div></div>
+      </section>
+    </div>
+
+    <section class="lcm_card" style="margin-top:16px;">
+      <h3 style="font-size:15px;margin-bottom:6px;">近七日分析趋势</h3>
+      <div id="lcm_trend" class="lcm_trend"><div class="lcm_loading">加载中……</div></div>
+    </section>
+
+    <footer class="lcm_footer">
+      LLM应用设计 · 高级网页设计 I · 作者：刘城铭 · 学号：24002120607
+    </footer>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

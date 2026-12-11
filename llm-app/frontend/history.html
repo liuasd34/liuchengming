@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-11
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：分析记录页（搜索、情感筛选、分页、详情、删除）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分析记录 · LLM应用设计</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="lcm_nav">
+    <div class="lcm_nav_inner">
+      <div class="lcm_logo">LLM<span>评论分析</span></div>
+      <nav class="lcm_nav_links">
+        <a href="index.html">首页</a>
+        <a href="analyze.html">评论分析</a>
+        <a href="history.html" class="lcm_active">分析记录</a>
+        <a href="dashboard.html">数据看板</a>
+        <a href="chat.html">智能对话</a>
+      </nav>
+      <span class="lcm_mode_badge">加载中</span>
+    </div>
+  </header>
+
+  <main class="lcm_main">
+    <h2 class="lcm_page_title">分析记录</h2>
+    <p class="lcm_page_desc">支持关键字搜索、情感筛选与服务端分页，数据来自 /api/reviews。</p>
+
+    <section class="lcm_card" style="margin-bottom:18px;">
+      <div class="lcm_toolbar">
+        <input id="lcm_keyword" class="lcm_input lcm_grow" placeholder="搜索评论关键字，如：配送">
+        <select id="lcm_sentiment" class="lcm_select" style="width:150px;">
+          <option value="">全部情感</option>
+          <option value="positive">正向</option>
+          <option value="neutral">中性</option>
+          <option value="negative">负向</option>
+        </select>
+        <button id="lcm_search_btn" class="lcm_btn lcm_btn_primary">搜索</button>
+        <button id="lcm_reset_btn" class="lcm_btn lcm_btn_ghost">重置</button>
+      </div>
+    </section>
+
+    <section id="lcm_list" class="lcm_card">
+      <div class="lcm_loading">加载中……</div>
+    </section>
+
+    <div id="lcm_pager" class="lcm_pager"></div>
+
+    <footer class="lcm_footer">
+      LLM应用设计 · 高级网页设计 I · 作者：刘城铭 · 学号：24002120607
+    </footer>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/history.js"></script>
+</body>
+</html>

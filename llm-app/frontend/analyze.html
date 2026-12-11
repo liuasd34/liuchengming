@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-11
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：评论分析页（调用 /api/ai/analyze 输出结构化 JSON）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>评论分析 · LLM应用设计</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="lcm_nav">
+    <div class="lcm_nav_inner">
+      <div class="lcm_logo">LLM<span>评论分析</span></div>
+      <nav class="lcm_nav_links">
+        <a href="index.html">首页</a>
+        <a href="analyze.html" class="lcm_active">评论分析</a>
+        <a href="history.html">分析记录</a>
+        <a href="dashboard.html">数据看板</a>
+        <a href="chat.html">智能对话</a>
+      </nav>
+      <span class="lcm_mode_badge">加载中</span>
+    </div>
+  </header>
+
+  <main class="lcm_main">
+    <h2 class="lcm_page_title">评论结构化分析</h2>
+    <p class="lcm_page_desc">输入一条外卖评论，后端会拼接系统提示词调用大模型，并对返回 JSON 做解析、字段校验与失败重试。</p>
+
+    <section class="lcm_card">
+      <div class="lcm_field">
+        <label for="lcm_text">评论内容（不超过 1000 字）</label>
+        <textarea id="lcm_text" class="lcm_textarea" placeholder="例如：这家麻辣烫味道很足，就是送得太慢了，汤还洒了一点。"></textarea>
+      </div>
+
+      <div class="lcm_toolbar" style="margin-bottom:14px;">
+        <button class="lcm_btn lcm_btn_ghost" data-lcm_sample="0">示例：好评</button>
+        <button class="lcm_btn lcm_btn_ghost" data-lcm_sample="1">示例：差评</button>
+        <button class="lcm_btn lcm_btn_ghost" data-lcm_sample="2">示例：中性</button>
+      </div>
+
+      <div class="lcm_toolbar">
+        <button id="lcm_analyze_btn" class="lcm_btn lcm_btn_primary">开始分析</button>
+        <span id="lcm_hint" style="font-size:13px;color:#6b7280;">分析结果会自动写入记录表</span>
+      </div>
+    </section>
+
+    <section id="lcm_result_card" class="lcm_card lcm_result">
+      <div class="lcm_result_head">
+        <span id="lcm_sentiment" class="lcm_sentiment">中性</span>
+        <span id="lcm_conf" class="lcm_conf">置信度 0.00</span>
+      </div>
+      <dl class="lcm_kv">
+        <dt>摘要</dt><dd id="lcm_summary">-</dd>
+        <dt>评价维度</dt><dd id="lcm_aspects">-</dd>
+        <dt>实体</dt><dd id="lcm_entities">-</dd>
+        <dt>人工复核</dt><dd id="lcm_review">-</dd>
+        <dt>运行信息</dt><dd id="lcm_meta">-</dd>
+      </dl>
+    </section>
+
+    <section class="lcm_card" style="margin-top:18px;">
+      <details id="lcm_prompt_box">
+        <summary style="cursor:pointer;font-weight:600;">查看系统提示词与模型配置</summary>
+        <pre id="lcm_prompt_text" class="lcm_loading" style="white-space:pre-wrap;font-size:13px;margin-top:12px;">展开后加载……</pre>
+      </details>
+    </section>
+
+    <footer class="lcm_footer">
+      LLM应用设计 · 高级网页设计 I · 作者：刘城铭 · 学号：24002120607
+    </footer>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/analyze.js"></script>
+</body>
+</html>

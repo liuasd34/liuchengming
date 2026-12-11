@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-11
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：系统首页（项目介绍与功能入口）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>外卖评论智能分析 · 首页</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="lcm_nav">
+    <div class="lcm_nav_inner">
+      <div class="lcm_logo">LLM<span>评论分析</span></div>
+      <nav class="lcm_nav_links">
+        <a href="index.html" class="lcm_active">首页</a>
+        <a href="analyze.html">评论分析</a>
+        <a href="history.html">分析记录</a>
+        <a href="dashboard.html">数据看板</a>
+        <a href="chat.html">智能对话</a>
+      </nav>
+      <span class="lcm_mode_badge">加载中</span>
+    </div>
+  </header>
+
+  <main class="lcm_main">
+    <section class="lcm_hero">
+      <h1>外卖评论智能分析系统</h1>
+      <p>基于大语言模型，把用户评论自动转换为结构化 JSON：情感极性、置信度、评价维度、实体与摘要，并支持记录管理与数据看板。API Key 仅保存在后端，前端不接触密钥。</p>
+    </section>
+
+    <section class="lcm_entry_grid">
+      <a class="lcm_entry" href="analyze.html">
+        <h3>评论分析</h3>
+        <p>输入一条评论，调用 /api/ai/analyze 得到结构化结果，含置信度与人工复核标记。</p>
+      </a>
+      <a class="lcm_entry" href="history.html">
+        <h3>分析记录</h3>
+        <p>按关键字与情感筛选历史记录，支持分页、查看详情与删除。</p>
+      </a>
+      <a class="lcm_entry" href="dashboard.html">
+        <h3>数据看板</h3>
+        <p>情感分布、评价维度排行、近七日分析趋势，全部由接口实时聚合。</p>
+      </a>
+      <a class="lcm_entry" href="chat.html">
+        <h3>智能对话</h3>
+        <p>多轮上下文对话，会话与消息落库，可切换历史会话继续追问。</p>
+      </a>
+      <a class="lcm_entry" href="analyze.html#prompt">
+        <h3>查看系统提示词</h3>
+        <p>在评论分析页展开系统提示词，核对角色设定、约束与输出格式。</p>
+      </a>
+      <a class="lcm_entry" href="dashboard.html">
+        <h3>待复核清单</h3>
+        <p>置信度低于 0.6 的记录会被标记 need_review，看板中可直接看到数量。</p>
+      </a>
+    </section>
+
+    <footer class="lcm_footer">
+      LLM应用设计 · 高级网页设计 I · 作者：刘城铭 · 学号：24002120607
+    </footer>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script>lcm_loadMode();</script>
+</body>
+</html>

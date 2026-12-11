@@ -134,7 +134,14 @@ function lcm_mockAnalyze(lcm_text) {
 /* ---------- 评论分析：真实调用 + 校验 + 重试 + 兜底 ---------- */
 async function lcm_analyzeReview(lcm_text) {
   if (lcm_getMode() === "mock") {
-    return { value: lcm_mockAnalyze(lcm_text), mode: "mock", raw: "", attempts: 0 };
+    // 演示模式下同样打印「将要发送的提示词」，便于报告中留证
+    console.log("【发送给LLM的提示词】", JSON.stringify([
+      { role: "system", content: lcm_SYSTEM_PROMPT },
+      { role: "user", content: lcm_text }
+    ]).slice(0, 1200));
+    const lcm_mockValue = lcm_mockAnalyze(lcm_text);
+    console.log("【Mock模式返回】", JSON.stringify(lcm_mockValue));
+    return { value: lcm_mockValue, mode: "mock", raw: "", attempts: 0 };
   }
 
   const lcm_messages = [

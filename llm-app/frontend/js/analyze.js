@@ -100,3 +100,9 @@ document.getElementById("lcm_prompt_box").addEventListener("toggle", async (ev) 
 });
 
 lcm_loadMode();
+
+/* ---------- 演示模式：地址带 ?demo=1 时自动填入示例并分析，便于截图 ---------- */
+if (new URLSearchParams(location.search).get("demo") === "1") {
+  lcm_textEl.value = lcm_samples[2];
+  lcm_btn.click();
+}

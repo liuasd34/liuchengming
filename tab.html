@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-16
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：新闻选项卡（国内 / 省内 / 国际切换）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新闻选项卡</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft Yahei", sans-serif; }
+    body { background: #f5f7fb; padding: 40px 20px; color: #2f2749; }
+    .wrap { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(47, 39, 73, 0.08); padding: 24px; }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    .sub { color: #8b84a3; font-size: 13px; margin-bottom: 20px; }
+    .tab-nav { display: flex; gap: 8px; border-bottom: 1px solid #eee9f8; margin-bottom: 18px; }
+    .tab-btn { padding: 10px 18px; background: none; border: none; cursor: pointer; font-size: 15px; color: #7d7396; border-bottom: 2px solid transparent; transition: all 0.25s; }
+    .tab-btn.active { color: #7c5fd3; border-bottom-color: #8a6be0; font-weight: 600; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fade 0.3s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .news-item { padding: 14px 0; border-bottom: 1px dashed #eee9f8; }
+    .news-item:last-child { border-bottom: none; }
+    .news-item h3 { font-size: 15px; margin-bottom: 4px; }
+    .news-item p { font-size: 13px; color: #8b84a3; line-height: 1.6; }
+    .news-item span { font-size: 12px; color: #b3accb; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>新闻选项卡</h1>
+    <p class="sub">点击标签切换国内、省内、国际新闻</p>
+
+    <div class="tab-box">
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="gn">国内</button>
+        <button class="tab-btn" data-tab="sn">省内</button>
+        <button class="tab-btn" data-tab="gj">国际</button>
+      </div>
+
+      <div class="tab-pane active" data-pane="gn">
+        <div class="news-item">
+          <h3>国内首条跨海高铁完成全线铺轨</h3>
+          <p>该线路全长 277 公里，设计时速 350 公里，建成后两地通行时间将缩短至 1 小时以内。</p>
+          <span>2026-12-16 · 新华社</span>
+        </div>
+        <div class="news-item">
+          <h3>多部门联合发布冬季消费提示</h3>
+          <p>提醒消费者关注预付卡风险，保留消费凭证，遇到纠纷可通过 12315 平台投诉。</p>
+          <span>2026-12-15 · 人民日报</span>
+        </div>
+      </div>
+
+      <div class="tab-pane" data-pane="sn">
+        <div class="news-item">
+          <h3>省内高校寒假放假时间陆续公布</h3>
+          <p>多数高校集中在 1 月中旬放假，返校时间安排在 2 月下旬，错峰出行压力有所缓解。</p>
+          <span>2026-12-16 · 省教育厅</span>
+        </div>
+        <div class="news-item">
+          <h3>省会地铁新线路开通试运营</h3>
+          <p>新线全长 23.6 公里，设站 18 座，与既有线路实现三处换乘，日均客流预计 30 万人次。</p>
+          <span>2026-12-14 · 省报</span>
+        </div>
+      </div>
+
+      <div class="tab-pane" data-pane="gj">
+        <div class="news-item">
+          <h3>全球气候大会就资金机制达成共识</h3>
+          <p>与会各方同意设立专项基金，用于支持发展中国家应对极端天气与能源转型。</p>
+          <span>2026-12-16 · 国际在线</span>
+        </div>
+        <div class="news-item">
+          <h3>国际油价小幅回落</h3>
+          <p>受供应预期改善影响，原油期货价格下跌约 1.2%，市场关注后续产量政策。</p>
+          <span>2026-12-15 · 财经频道</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/tab.js"></script>
+</body>
+</html>

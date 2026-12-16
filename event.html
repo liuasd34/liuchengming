@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-16
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：事件的冒泡与捕获（演示事件传播顺序）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>事件的冒泡与捕获</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft Yahei", sans-serif; }
+    body { background: #f6f7fb; padding: 40px 20px; color: #2b2f3a; }
+    .wrap { max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .panel { background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(43, 47, 58, 0.07); padding: 20px; }
+    h1 { font-size: 20px; margin-bottom: 6px; }
+    .sub { color: #8b90a3; font-size: 13px; margin-bottom: 16px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .toolbar button { padding: 8px 14px; border-radius: 9px; border: 1px solid #e3e8f2; background: #fff; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+    .toolbar button.on { background: #2f6bff; color: #fff; border-color: #2f6bff; }
+    .box { border: 2px dashed #d8e0f0; border-radius: 12px; padding: 22px; text-align: center; color: #7b8194; font-size: 13px; transition: all 0.25s; margin-top: 10px; }
+    .box:hover { border-color: #9db8ff; }
+    .box.inner { background: #eef3ff; border-color: #c5d6ff; color: #2f6bff; padding: 26px; }
+    .box.middle { background: #f8faff; }
+    .log { height: 320px; overflow-y: auto; background: #0f172a; border-radius: 10px; padding: 12px; color: #c9d4e8; font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.9; }
+    .log .t { color: #6b7f9e; margin-right: 8px; }
+    .log .cap { color: #7dd3fc; }
+    .log .bub { color: #86efac; }
+    .hint { font-size: 12px; color: #b3b8c8; margin-top: 10px; }
+    @media (max-width: 720px) { .wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel">
+      <h1>事件的冒泡与捕获</h1>
+      <p class="sub">选择模式后点击最内层方块，观察右侧输出顺序</p>
+
+      <div class="toolbar">
+        <button id="btn-bubble" class="on">冒泡模式</button>
+        <button id="btn-capture">捕获模式</button>
+        <button id="btn-clear">清空日志</button>
+      </div>
+
+      <div id="box-outer" class="box">
+        外层 div
+        <div id="box-middle" class="box middle">
+          中层 div
+          <div id="box-inner" class="box inner">内层 div（点我）</div>
+        </div>
+      </div>
+
+      <p class="hint">冒泡：内层 → 中层 → 外层；捕获：外层 → 中层 → 内层。</p>
+    </section>
+
+    <section class="panel">
+      <h1 style="font-size:16px;margin-bottom:10px;">传播日志</h1>
+      <div id="log" class="log"></div>
+    </section>
+  </div>
+
+  <script src="js/event.js"></script>
+</body>
+</html>

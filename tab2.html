@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-16
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：新闻选项卡 II（四个选项卡，外链 JS 组件复用）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新闻选项卡 II</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft Yahei", sans-serif; }
+    body { background: #fbf9ff; padding: 40px 20px; color: #2f2749; }
+    .wrap { max-width: 820px; margin: 0 auto; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(120, 86, 200, 0.08); padding: 24px; }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    .sub { color: #8b84a3; font-size: 13px; margin-bottom: 20px; }
+    .tab-nav { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid #eee9f8; margin-bottom: 18px; }
+    .tab-btn { padding: 10px 16px; background: none; border: none; cursor: pointer; font-size: 14px; color: #7d7396; border-bottom: 2px solid transparent; transition: all 0.25s; }
+    .tab-btn.active { color: #7c5fd3; border-bottom-color: #8a6be0; font-weight: 600; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fade 0.3s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .news-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px dashed #eee9f8; }
+    .news-item:last-child { border-bottom: none; }
+    .num { width: 26px; height: 26px; flex: none; border-radius: 8px; background: #f2ecfd; color: #7c5fd3; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .news-item h3 { font-size: 15px; margin-bottom: 4px; }
+    .news-item p { font-size: 13px; color: #8b84a3; line-height: 1.6; }
+    .news-item span { font-size: 12px; color: #b3accb; }
+    .hot .num { background: linear-gradient(135deg, #f8b4b4, #e97b7b); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>新闻选项卡 II</h1>
+    <p class="sub">四个选项卡共用外链 JS 组件，新增分类无需修改脚本</p>
+
+    <div class="tab-box">
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="gn">国内</button>
+        <button class="tab-btn" data-tab="sn">省内</button>
+        <button class="tab-btn" data-tab="gj">国际</button>
+        <button class="tab-btn" data-tab="hot">最热新闻</button>
+      </div>
+
+      <div class="tab-pane active" data-pane="gn">
+        <div class="news-item"><div class="num">1</div><div><h3>全国铁路今日起实行新运行图</h3><p>增开旅客列车 230 列，多条热门线路运行时间进一步压缩。</p><span>2026-12-16 · 新华社</span></div></div>
+        <div class="news-item"><div class="num">2</div><div><h3>新能源汽车下乡活动启动</h3><p>覆盖 200 余个县区，配套充电设施建设同步推进。</p><span>2026-12-15 · 工信部</span></div></div>
+      </div>
+
+      <div class="tab-pane" data-pane="sn">
+        <div class="news-item"><div class="num">1</div><div><h3>省内首个智慧农业示范园开园</h3><p>通过物联网设备实时监测温湿度，节水节肥约三成。</p><span>2026-12-16 · 省农业农村厅</span></div></div>
+        <div class="news-item"><div class="num">2</div><div><h3>省图书馆延长夜间开放时间</h3><p>周末闭馆时间延至 21 时，新增自习座位 400 个。</p><span>2026-12-14 · 省文旅厅</span></div></div>
+      </div>
+
+      <div class="tab-pane" data-pane="gj">
+        <div class="news-item"><div class="num">1</div><div><h3>多国联合开展海洋生态调查</h3><p>科考船将执行为期 90 天的航次，重点监测珊瑚礁退化情况。</p><span>2026-12-16 · 国际在线</span></div></div>
+        <div class="news-item"><div class="num">2</div><div><h3>国际机票价格进入季节性回落</h3><p>热门航线票价环比下降约 15%，出行淡季或将持续至下月。</p><span>2026-12-13 · 财经频道</span></div></div>
+      </div>
+
+      <div class="tab-pane" data-pane="hot">
+        <div class="news-item hot"><div class="num">1</div><div><h3>年度十大网络热词发布</h3><p>榜单综合搜索量、讨论量与媒体报道量生成，相关话题阅读量破十亿。</p><span>热度 98.6 万</span></div></div>
+        <div class="news-item hot"><div class="num">2</div><div><h3>寒潮预警：多地气温将创新低</h3><p>气象部门提示做好防寒保暖，注意用电用气安全。</p><span>热度 76.2 万</span></div></div>
+        <div class="news-item hot"><div class="num">3</div><div><h3>大学生职业技能大赛落幕</h3><p>来自 300 余所院校的选手参加，赛项覆盖软件开发、网络运维等方向。</p><span>热度 54.1 万</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/tab.js"></script>
+</body>
+</html>

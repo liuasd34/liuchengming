@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-16
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：投诉信息选项卡（最新投诉 / 官方回应 / 追踪调查，复用外链 JS）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>投诉信息</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft Yahei", sans-serif; }
+    body { background: #f7f8fc; padding: 40px 20px; color: #2b2f3a; }
+    .wrap { max-width: 800px; margin: 0 auto; }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    .sub { color: #8b90a3; font-size: 13px; margin-bottom: 20px; }
+    .tab-box { background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(43, 47, 58, 0.07); overflow: hidden; }
+    .tab-nav { display: flex; background: #fafbfe; border-bottom: 1px solid #eef0f6; }
+    .tab-btn { flex: 1; padding: 14px 8px; border: none; background: none; cursor: pointer; font-size: 14px; color: #7b8194; transition: all 0.25s; }
+    .tab-btn.active { color: #2f6bff; font-weight: 600; box-shadow: inset 0 -2px 0 #2f6bff; background: #fff; }
+    .tab-pane { display: none; padding: 6px 20px 16px; }
+    .tab-pane.active { display: block; animation: fade 0.3s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .item { padding: 16px 0; border-bottom: 1px solid #f1f3f8; }
+    .item:last-child { border-bottom: none; }
+    .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .item h3 { font-size: 15px; }
+    .tag { font-size: 11px; padding: 2px 9px; border-radius: 20px; }
+    .tag.wait { background: #fff4e5; color: #b45309; }
+    .tag.done { background: #e8f7ee; color: #15803d; }
+    .tag.track { background: #eef3ff; color: #2f6bff; }
+    .item p { font-size: 13px; color: #8b90a3; line-height: 1.65; }
+    .item time { font-size: 12px; color: #b3b8c8; display: block; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>投诉信息</h1>
+    <p class="sub">复用同一个外链 JS 选项卡组件，只替换内容结构</p>
+
+    <div class="tab-box">
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="new">最新投诉</button>
+        <button class="tab-btn" data-tab="reply">官方回应</button>
+        <button class="tab-btn" data-tab="track">追踪调查</button>
+      </div>
+
+      <div class="tab-pane active" data-pane="new">
+        <div class="item">
+          <div class="item-top"><h3>外卖超时两小时且餐品洒漏</h3><span class="tag wait">待处理</span></div>
+          <p>下单后骑手长时间未取餐，客服仅回复「正在协调」，送达时汤品洒出约三分之一。</p>
+          <time>2026-12-16 10:24</time>
+        </div>
+        <div class="item">
+          <div class="item-top"><h3>商家擅自取消订单未退款</h3><span class="tag wait">待处理</span></div>
+          <p>订单被标记为商家取消，但支付金额未在承诺时间内退回原账户。</p>
+          <time>2026-12-15 19:02</time>
+        </div>
+      </div>
+
+      <div class="tab-pane" data-pane="reply">
+        <div class="item">
+          <div class="item-top"><h3>关于配送超时投诉的处理说明</h3><span class="tag done">已回应</span></div>
+          <p>经核实为暴雨导致运力紧张，已向用户发放配送补偿券，并对站点调度方案进行调整。</p>
+          <time>2026-12-16 14:10</time>
+        </div>
+        <div class="item">
+          <div class="item-top"><h3>商家取消订单退款进度说明</h3><span class="tag done">已回应</span></div>
+          <p>退款已提交至支付渠道，预计 1 至 3 个工作日到账，用户可在订单详情页查看进度。</p>
+          <time>2026-12-16 09:35</time>
+        </div>
+      </div>
+
+      <div class="tab-pane" data-pane="track">
+        <div class="item">
+          <div class="item-top"><h3>包装洒漏问题专项排查</h3><span class="tag track">调查中</span></div>
+          <p>已抽取近两周同品类订单 120 单，发现 7 单存在洒漏，原因为封口机温度不足，正在整改。</p>
+          <time>2026-12-14 起</time>
+        </div>
+        <div class="item">
+          <div class="item-top"><h3>配送时长异常数据核查</h3><span class="tag track">调查中</span></div>
+          <p>对超时率高于 15% 的站点进行数据核查，重点排查取餐等待与路线规划问题。</p>
+          <time>2026-12-12 起</time>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/tab.js"></script>
+</body>
+</html>

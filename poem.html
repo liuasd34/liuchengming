@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  作者：刘城铭
+  学号：24002120607
+  建立时间：2026-12-16
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：诗词卡片（上图下文卡片，关键词搜索与标题长度排序）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>诗词卡片</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft Yahei", sans-serif; }
+    body { background: #f7f6f2; padding: 40px 20px; color: #33302a; }
+    .wrap { max-width: 1000px; margin: 0 auto; }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    .sub { color: #8b8578; font-size: 13px; margin-bottom: 18px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+    .toolbar input, .toolbar select { padding: 10px 14px; border: 1px solid #e6e1d6; border-radius: 10px; background: #fff; font-size: 14px; outline: none; }
+    .toolbar input { flex: 1; min-width: 180px; }
+    .toolbar button { padding: 10px 18px; border: none; border-radius: 10px; background: #7a6a4f; color: #fff; cursor: pointer; font-size: 14px; }
+    .source { margin-left: auto; font-size: 12px; color: #a49b88; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+    .card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 22px rgba(122, 106, 79, 0.08); transition: transform 0.25s, box-shadow 0.25s; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(122, 106, 79, 0.16); }
+    .cover { height: 132px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 26px; letter-spacing: 6px; font-weight: 700; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+    .body { padding: 14px 16px 18px; }
+    .body h3 { font-size: 16px; margin-bottom: 4px; }
+    .body .meta { font-size: 12px; color: #a49b88; margin-bottom: 10px; }
+    .body p { font-size: 13px; color: #6f6a5f; line-height: 1.7; white-space: pre-line; }
+    .empty { text-align: center; color: #a49b88; padding: 50px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>诗词卡片</h1>
+    <p class="sub">上图下文卡片，支持关键词搜索与按标题长度排序，数据优先取本地 3004 端口接口</p>
+
+    <div class="toolbar">
+      <input id="keyword" placeholder="输入关键词，如：月、李白、山">
+      <select id="sort">
+        <option value="default">默认顺序</option>
+        <option value="len-asc">标题长度升序</option>
+        <option value="len-desc">标题长度降序</option>
+      </select>
+      <button id="search-btn">搜索</button>
+      <span class="source" id="source">数据加载中……</span>
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" style="display:none;">没有匹配的诗词</div>
+  </div>
+
+  <script src="js/poem.js"></script>
+</body>
+</html>
